@@ -3,23 +3,29 @@
 'use strict';
 var A = window.Assistente, $ = A.$, texto = A.texto, mostra = A.mostra;
 function cria(tag, id, classe, conteudo) { var e = document.createElement(tag); if (id) { e.id = id; } if (classe) { e.className = classe; } if (conteudo) { e.textContent = conteudo; } return e; }
-document.head.appendChild(cria('style', '', '', '#abrirMusica, #abrirVideo, #abrirReceita { width: 54px; height: 54px; border-radius: 27px; }#abrirVideo { left: 62px; }#data { padding: 11px 60px 0 122px; font-size: 23px; white-space: nowrap; }#jVideo { z-index: 6; }#jVideo .miolo { width: 860px; }#vTela { position: relative; height: 0; padding-bottom: 56.25%; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #000; }#vTela iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }#vTitulo { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 0 8px 12px; }#vSafari { display: block; }#vCampo .campo.todo { width: 78%; }#vBuscar { position: absolute; right: 0; top: 0; height: 54px; padding: 0 16px; font-weight: 600; color: #cfe6ff; }.linha.filme { min-height: 94px; padding: 12px 16px 12px 140px; line-height: 22px; }.filme i { position: absolute; left: 0; top: 12px; width: 124px; height: 70px; border-radius: 10px; background: #000 center center no-repeat; background-size: cover; }.filme .fa { display: block; font-weight: 600; max-height: 44px; overflow: hidden; }.filme .fb { display: block; font-size: 15px; color: rgba(255,255,255,0.94); }.filme.aqui .fa { color: #cfe6ff; }@media (max-width: 700px) { #abrirMusica, #abrirVideo, #abrirReceita { width: 44px; height: 44px; }#abrirVideo { left: 50px; }#data { padding: 9px 46px 0 98px; font-size: 16px; } }'));
+document.head.appendChild(cria('style', '', '', '#abrirMusica, #abrirVideo, #abrirReceita { width: 54px; height: 54px; border-radius: 27px; }#abrirVideo { left: 62px; }#data { padding: 11px 60px 0 122px; font-size: 23px; white-space: nowrap; }#jVideo { z-index: 6; }#jVideo .miolo { width: 860px; }#vTela { position: relative; height: 0; padding-bottom: 56.25%; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #000; }#vTela iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }#vTitulo { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 0 8px 12px; }#vSafari { display: block; }#vCampo .campo.todo { width: 78%; }#vBuscar { position: absolute; right: 0; top: 0; height: 54px; padding: 0 16px; font-weight: 600; color: #cfe6ff; }.linha.filme { min-height: 94px; padding: 12px 16px 12px 140px; line-height: 22px; }.filme i { position: absolute; left: 0; top: 12px; width: 124px; height: 70px; border-radius: 10px; background: #000 center center no-repeat; background-size: cover; }.filme .fa { display: block; font-weight: 600; max-height: 44px; overflow: hidden; }.filme .fb { display: block; font-size: 15px; color: rgba(255,255,255,0.94); }.filme.aqui .fa { color: #cfe6ff; }#vMini { display: none; }#jVideo.mini { left: auto; top: auto; right: 40px; bottom: 36%; margin-bottom: 0; width: 356px; height: 248px; z-index: 4; overflow: hidden; background: none; border-radius: 22px; }#jVideo.mini .miolo { width: 100%; max-width: none; height: 248px; margin: 0; padding: 0; border-radius: 22px; background-color: #14244e; }#jVideo.mini .topo, #jVideo.mini #vCampo, #jVideo.mini #vAviso, #jVideo.mini #vLista, #jVideo.mini #vTitulo, #jVideo.mini #vErro, #jVideo.mini #vPlayer .grupo { display: none; }#jVideo.mini #vTela { height: 200px; padding: 0; margin: 0; border-radius: 0; }#jVideo.mini #vMini { display: block; height: 48px; }#vMini button { float: left; width: 50%; height: 48px; font-size: 17px; font-weight: 600; color: #cfe6ff; }#lista.comVideo { padding-bottom: 270px; }@media (orientation: portrait) { #jVideo.mini { right: auto; left: 20px; bottom: 54%; margin-bottom: -32px; }#lista.comVideo { padding-bottom: 14px; } }@media (max-width: 700px) { #jVideo.mini { left: 50%; margin-left: -178px; bottom: 20px; margin-bottom: 0; }#abrirMusica, #abrirVideo, #abrirReceita { width: 44px; height: 44px; }#abrirVideo { left: 50px; }#data { padding: 9px 46px 0 98px; font-size: 16px; } }'));
 var botao = cria('button', 'abrirVideo', 'topoIcone');
 botao.setAttribute('aria-label', 'Vídeos do YouTube');
 botao.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M10.3 9.3v5.4l4.6-2.7z" fill="currentColor" stroke-width="1"/></svg>';
 $('relogio').appendChild(botao);
 var janela = cria('div', 'jVideo', 'janela some');
-janela.innerHTML = '<div class="miolo"><div class="topo"><h2>Vídeos</h2><button id="vFechar" class="dirt">OK</button></div><div id="vPlayer" class="some"><div id="vTela"></div><h3 id="vTitulo"></h3><p id="vErro" class="erro"></p><div class="grupo"><a id="vSafari" class="linha azul" target="_blank" rel="noopener">Abrir no Safari</a></div></div><form id="vCampo" class="grupo" action="#"><div class="linha"><input id="vTermo" class="campo todo" type="text" maxlength="100" autocomplete="off" autocorrect="off" placeholder="Fale ou digite o vídeo" aria-label="Nome do vídeo"><button id="vBuscar" type="submit">Buscar</button></div></form><p id="vAviso" class="nota"></p><div id="vLista" class="grupo some"></div></div>';
+janela.innerHTML = '<div class="miolo"><div class="topo"><button id="vMinimizar" class="esq some">Minimizar</button><h2>Vídeos</h2><button id="vFechar" class="dirt">OK</button></div><div id="vPlayer" class="some"><div id="vTela"></div><div id="vMini"><button id="vAmpliar">Ampliar</button><button id="vSai">Fechar</button></div><h3 id="vTitulo"></h3><p id="vErro" class="erro"></p><div class="grupo"><a id="vSafari" class="linha azul" target="_blank" rel="noopener">Abrir no Safari</a></div></div><form id="vCampo" class="grupo" action="#"><div class="linha"><input id="vTermo" class="campo todo" type="text" maxlength="100" autocomplete="off" autocorrect="off" placeholder="Fale ou digite o vídeo" aria-label="Nome do vídeo"><button id="vBuscar" type="submit">Buscar</button></div></form><p id="vAviso" class="nota"></p><div id="vLista" class="grupo some"></div></div>';
 document.body.appendChild(janela);
 var vez = 0, espera = null, limite = null, player = null;
 
 /* O YouTube manda títulos com códigos como &quot;. Vira texto puro. */
 function limpo(s) { return new DOMParser().parseFromString(String(s).replace(/</g, '&lt;'), 'text/html').documentElement.textContent; }
+/* Só muda o tamanho: se o vídeo trocasse de lugar na página, ele recomeçaria. */
+function mini(sim) {
+janela.className = janela.className.replace(/ ?mini/g, '') + (sim ? ' mini' : '');
+$('lista').className = sim ? 'comVideo' : '';
+janela.scrollTop = 0;
+}
 function fecha() {
 clearTimeout(limite); player = null;
-$('vTela').innerHTML = ''; mostra('vPlayer', false);
+$('vTela').innerHTML = ''; mostra('vPlayer', false); mostra('vMinimizar', false); mini(false);
 }
-function falhou(t) { clearTimeout(limite); texto('vErro', t + ' Toque em "Abrir no Safari".'); }
+function falhou(t) { clearTimeout(limite); mini(false); texto('vErro', t + ' Toque em "Abrir no Safari".'); }
 var esperando = null;
 function comPlayer(fim) {
 if (window.YT && window.YT.Player) { fim(); return; }
@@ -34,7 +40,7 @@ window.onYouTubeIframeAPIReady = function () { var f = esperando; esperando = nu
 function abre(v) {
 var esta;
 fecha(); esta = v.id;
-mostra('vPlayer', true); texto('vTitulo', limpo(v.titulo)); texto('vErro', '');
+mostra('vPlayer', true); mostra('vMinimizar', true); texto('vTitulo', limpo(v.titulo)); texto('vErro', '');
 $('vSafari').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
 $('vSafari').onclick = function () { if (player && player.pauseVideo) { player.pauseVideo(); } };
 janela.scrollTop = 0;
@@ -84,8 +90,10 @@ vez++; fecha(); mostra('vLista', false);
 texto('vAviso', 'Toque no microfone do teclado e fale. A busca começa sozinha.'); $('vTermo').focus();
 }
 A.video = abreJanela;
-botao.onclick = function () { abreJanela(''); };
-$('vFechar').onclick = function () { vez++; clearTimeout(espera); $('vTermo').blur(); fecha(); mostra('jVideo', false); };
+botao.onclick = function () { if (/mini/.test(janela.className)) { mini(false); return; } abreJanela(''); };
+$('vMinimizar').onclick = function () { clearTimeout(espera); $('vTermo').blur(); mini(true); };
+$('vAmpliar').onclick = function () { mini(false); };
+$('vSai').onclick = $('vFechar').onclick = function () { vez++; clearTimeout(espera); $('vTermo').blur(); fecha(); mostra('jVideo', false); };
 $('vCampo').onsubmit = function () { $('vTermo').blur(); busca($('vTermo').value); return false; };
 $('vTermo').oninput = function () {
 clearTimeout(espera);
