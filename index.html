@@ -512,21 +512,52 @@ var PONTE = 'https://script.google.com/macros/s/AKfycbztNdwdLn04irOsBOy_oUl8qxqz
 var ATUALIZAR_GOOGLE = 3 * MIN;
 var gErro = '', gBuscou = 0, gVez = 0;
 
+function sorteia() {
+  var b = new Uint8Array(16), s = '', i;
+  (window.crypto || window.webkitCrypto).getRandomValues(b);
+  for (i = 0; i < 16; i++) { s += (b[i] < 16 ? '0' : '') + b[i].toString(16); }
+  return s;
+}
+var nVolta = 0;
+function buscaResposta(url, codigo, vezes, trata, volta) {
+  var nome = 'volta' + new Date().getTime() + (++nVolta), s = document.createElement('script'), acabou = false, limite;
+  function fecha() {
+    acabou = true; clearTimeout(limite);
+    window[nome] = function () {};
+    if (s.parentNode) { s.parentNode.removeChild(s); }
+  }
+  function falha() { if (!acabou) { fecha(); volta('Não consegui falar com o Google. Confira o Wi-Fi e o endereço.'); } }
+  window[nome] = function (v) {
+    if (acabou) { return; }
+    fecha();
+    if (v.erro !== 'espere') { trata(v); return; }
+    if (vezes > 1) { setTimeout(function () { buscaResposta(url, codigo, vezes - 1, trata, volta); }, 2000); return; }
+    volta('O Google demorou demais para responder.');
+  };
+  s.onerror = falha; limite = setTimeout(falha, 25000);
+  s.onload = function () { setTimeout(falha, 200); };
+  s.src = url + '?r=' + codigo + '&cb=' + nome;
+  document.body.appendChild(s);
+}
 function chamaGoogle(g, dados, fim) {
   var x = new XMLHttpRequest(), acabou = false;
   function volta(erro, itens, codigo) { if (!acabou) { acabou = true; fim(erro, itens, codigo); } }
-  dados.chave = g.chave;
+  function trata(v) {
+    if (!v.ok) { volta(v.erro === 'chave' ? 'A chave está errada.' : 'O script do Google deu erro.'); return; }
+    volta('', v.itens, v.codigo);
+  }
+  dados.chave = g.chave; dados.resposta = sorteia();
   x.open('POST', g.url, true);
   x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');   /* evita a consulta prévia, que o Google recusa */
-  x.timeout = 40000;
+  x.timeout = 60000;
   x.onload = function () {
     var v;
     try { v = JSON.parse(x.responseText); } catch (e) { v = null; }
     if (!v) { volta('O Google não respondeu como esperado. Confira o endereço e se o acesso está como "Qualquer pessoa".'); return; }
-    if (!v.ok) { volta(v.erro === 'chave' ? 'A chave está errada.' : 'O script do Google deu erro.'); return; }
-    volta('', v.itens, v.codigo);
+    trata(v);
   };
-  x.onerror = function () { volta('Não consegui falar com o Google. Confira o Wi-Fi e o endereço.'); };
+  /* Safari antigo: o pedido chega ao Google, mas a resposta é bloqueada. Busca por outro caminho. */
+  x.onerror = function () { buscaResposta(g.url, dados.resposta, 4, trata, volta); };
   x.ontimeout = function () { volta('O Google demorou demais para responder.'); };
   x.send(JSON.stringify(dados));
 }
