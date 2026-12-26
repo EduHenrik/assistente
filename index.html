@@ -67,7 +67,21 @@ body.noite { background: #000; color: #fff; }
 #agendaTopo h1 { margin: 0; font-size: 26px; line-height: 44px; font-weight: 700; letter-spacing: -0.01em; float: left; }
 .redondo { width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,0.07); color: #0060df; text-align: center; }
 .noite .redondo { background: #2c2c2e; color: #409cff; }
-#novo, #abrirCompras { float: right; }
+#novo, #abrirCompras, #abrirAlarmes { float: right; }
+#abrirAlarmes { margin-right: 10px; }
+#proxAlarme { position: absolute; left: 0; right: 0; bottom: 212px; font-size: 18px; line-height: 26px; font-weight: 600; text-align: center; }
+#alDias button { float: left; width: 44px; height: 44px; margin: 5px 10px 5px 0; border-radius: 22px; line-height: 44px; text-align: center; font-size: 17px; font-weight: 600; background: #e5e5ea; }
+#alDias .sim { background: #0060df; color: #fff; }
+.noite #alDias button { background: #48484a; }
+.noite #alDias .sim { background: #0a6ae0; }
+.linha.alarme { padding: 8px 80px 8px 0; line-height: normal; }
+.alarme.off .hr, .alarme.off .ds { opacity: 0.55; }
+.alarme .hr { font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
+.alarme .ds { font-size: 16px; line-height: 21px; color: #56565b; }
+.noite .alarme .ds { color: #a1a1a8; }
+.alarme .chave { top: 19px; }
+.alarme .ap { position: absolute; right: 80px; top: 11px; height: 48px; padding: 0 8px; font-size: 17px; color: #d70015; }
+.noite .alarme .ap { color: #ff6961; }
 #abrirCompras { position: relative; margin-right: 10px; }
 #nCompras { position: absolute; top: -3px; right: -5px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 11px; background: #e0281e; color: #fff; font-size: 13px; line-height: 21px; font-weight: 700; }
 #nCompras:empty { display: none; }
@@ -163,12 +177,12 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
 /* ---------- iPad em pé ---------- */
 @media (orientation: portrait) {
   #relogio { left: 20px; right: 20px; width: auto; height: 46%; }
-  #hora { font-size: 28vw; }
+  #hora { font-size: 25vw; }
   #agenda { left: 20px; margin-left: 0; top: 46%; margin-top: 34px; height: 25%; }
   #noticias { top: 71%; margin-top: 48px; }
 }
 @media (max-width: 700px) {
-  #mes { display: none; }
+  #mes, #proxAlarme { display: none; }
   #relogio { height: 38%; }
   #proximo { width: 100%; height: 130px; padding: 10px 18px; }
   #proximo .g { font-size: 26px; line-height: 30px; margin-top: 2px; }
@@ -187,12 +201,13 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
 <div id="relogio">
   <div id="data"></div>
   <div id="hora">--:--</div>
+  <div id="proxAlarme"></div>
   <div id="mes" class="widget"></div>
   <div id="proximo" class="widget"></div>
 </div>
 
 <div id="agenda" class="widget">
-  <div id="agendaTopo"><h1>Compromissos</h1><button id="novo" class="redondo" aria-label="Adicionar compromisso"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="abrirCompras" class="redondo" aria-label="Lista de compras"><svg viewBox="0 0 24 24"><path d="M3 4h2.5l2.3 11h10l2-8H6.2"/><circle cx="9" cy="19.2" r="1.3"/><circle cx="16.5" cy="19.2" r="1.3"/></svg><span id="nCompras"></span></button></div>
+  <div id="agendaTopo"><h1>Compromissos</h1><button id="novo" class="redondo" aria-label="Adicionar compromisso"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="abrirCompras" class="redondo" aria-label="Lista de compras"><svg viewBox="0 0 24 24"><path d="M3 4h2.5l2.3 11h10l2-8H6.2"/><circle cx="9" cy="19.2" r="1.3"/><circle cx="16.5" cy="19.2" r="1.3"/></svg><span id="nCompras"></span></button><button id="abrirAlarmes" class="redondo" aria-label="Alarmes"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.3l2.8 1.7M4.5 3.5L2 6M19.5 3.5L22 6"/></svg></button></div>
   <div id="lista"></div>
 </div>
 
@@ -238,6 +253,26 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
   </div>
   <div id="gApple" class="grupo"><label class="linha">Também no calendário da Apple<input id="fApple" class="chave" type="checkbox"></label></div>
   <div id="gApagar" class="grupo"><button id="fApagar" class="linha apaga">Apagar</button></div>
+</div></div>
+
+<div id="jAlarmes" class="janela some"><div class="miolo">
+  <div class="topo"><h2>Alarmes</h2><button id="alFechar" class="dirt">OK</button></div>
+  <div id="alLista" class="grupo"></div>
+  <div class="cab">Novo alarme</div>
+  <div class="grupo">
+    <label class="linha">Hora<input id="alHora" class="campo" type="time"></label>
+    <label class="linha">Nome<input id="alNome" class="campo" type="text" maxlength="60" autocomplete="off" placeholder="Acordar"></label>
+    <div class="linha" id="alDias"></div>
+    <button id="alSalvar" class="linha azul">Adicionar alarme</button>
+  </div>
+  <p id="alErro" class="erro"></p>
+  <p class="nota">Sem dias marcados, toca uma vez só. O alarme só toca com o assistente aberto, volume alto e sem o modo mudo.</p>
+  <div class="cab">Chamar a Alexa quando o alarme tocar</div>
+  <div class="grupo">
+    <div class="linha"><input id="alFrase" class="campo todo" type="text" maxlength="120" autocomplete="off" placeholder="Alexa, bom dia" aria-label="Frase para a Alexa"></div>
+    <button id="alTestar" class="linha azul">Testar a frase</button>
+  </div>
+  <p class="nota">O iPad fala esta frase em voz alta e a Alexa responde se estiver perto. Deixe vazio para não usar.</p>
 </div></div>
 
 <div id="jCompras" class="janela some"><div class="miolo">
@@ -359,8 +394,14 @@ function itensDeCompra(ev) {
   var m = /^\s*comprar\s+(.+)$/i.exec(ev.texto);
   return m ? m[1].split(/\s*[,;]\s*|\s+e\s+/i) : [];
 }
+/* Evento com hora chamado "Alarme ...", "Despertador" ou "Acordar" vira alarme. */
+function nomeDeAlarme(ev) {
+  var m = /^\s*(alarme|despertador|acordar)(?=[\s:,.-]|$)[\s:,.-]*(?:(?:de|para|pra)\s+)?(.*)$/i.exec(ev.texto);
+  if (!m || !ev.hora) { return ''; }
+  return m[1].toLowerCase() === 'acordar' ? maiuscula(ev.texto.replace(/^\s+/, '')) : maiuscula(m[2] || 'alarme');
+}
 function todos() {
-  return eventos.concat(google.itens.filter(function (e) { return e.hora || !itensDeCompra(e).length; }));
+  return eventos.concat(google.itens.filter(function (e) { return !nomeDeAlarme(e) && (e.hora || !itensDeCompra(e).length); }));
 }
 
 function ocorre(ev, dia) {
@@ -666,6 +707,7 @@ $('gDesligar').onclick = function () {
 
 /* ================= Som e voz =================
    O iOS só libera áudio depois de um toque na tela. */
+var vozLivre = false;
 var audio = null, bipes = null, fala = null;
 function liberaAudio() {
   var C = window.AudioContext || window.webkitAudioContext, s;
@@ -677,19 +719,23 @@ function liberaAudio() {
       s.connect(audio.destination); s.start(0);
     }
     if (audio.state !== 'running' && audio.resume) { audio.resume(); }
+    if (!vozLivre && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      vozLivre = true; window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(' '));
+    }
   } catch (e) { audio = null; }
 }
 document.addEventListener('touchend', liberaAudio, false);
 document.addEventListener('click', liberaAudio, false);
 
-function bipe() {
+function somLivre() { return !!audio && (!audio.state || audio.state === 'running'); }
+function bipe(forte) {
   if (!audio) { return; }
   var t = audio.currentTime, i, o, g;
-  for (i = 0; i < 2; i++) {
+  for (i = 0; i < (forte ? 6 : 2); i++) {
     o = audio.createOscillator(); g = audio.createGain();
-    o.frequency.value = i ? 1046 : 784;
+    o.frequency.value = i % 2 ? 1046 : 784;
     g.gain.setValueAtTime(0.0001, t + i * 0.22);
-    g.gain.linearRampToValueAtTime(0.5, t + i * 0.22 + 0.02);
+    g.gain.linearRampToValueAtTime(forte ? 0.95 : 0.5, t + i * 0.22 + 0.02);
     g.gain.linearRampToValueAtTime(0.0001, t + i * 0.22 + 0.4);
     o.connect(g); g.connect(audio.destination);
     o.start(t + i * 0.22); o.stop(t + i * 0.22 + 0.45);
@@ -750,16 +796,24 @@ function verificaAvisos(agora) {
     if (sonecas[i].quando <= agora.getTime()) { fila.push(sonecas[i]); } else { resto.push(sonecas[i]); }
   }
   if (resto.length !== sonecas.length) { sonecas = resto; grava('sonecas', sonecas); }
+  verificaAlarmes(agora);
   if (!atual && fila.length) { abreAlerta(fila.shift()); }
 }
 function abreAlerta(a) {
-  var n = 0;
-  atual = a;
+  var n = 0, frase = a.alarme ? ajustes.frase : '';
+  atual = a; a.desde = new Date().getTime();
   texto('alertaHora', a.hora); texto('alertaTexto', a.texto); mostra('alerta', true);
-  bipe();
+  bipe(a.alarme);
   clearInterval(bipes);
   bipes = setInterval(function () {
     n++;
+    if (a.alarme) {
+      /* toca, fala com a Alexa, faz silêncio para ela ouvir e responder, e volta a tocar por 10 min */
+      if (frase && n === 4) { diz(frase); }
+      if (!frase || n < 3 || n > 12) { bipe(true); }
+      if (n > 300) { clearInterval(bipes); }
+      return;
+    }
     if (n === 1 && ajustes.voz) { diz('Compromisso às ' + a.hora + '. ' + a.texto); return; }
     if (n > 3 || !ajustes.voz) { bipe(); }
     if (n > 30) { clearInterval(bipes); }
@@ -773,9 +827,143 @@ function fechaAlerta() {
 }
 $('alertaOk').onclick = fechaAlerta;
 $('alertaSoneca').onclick = function () {
-  sonecas.push({ id: atual.id, hora: atual.hora, texto: atual.texto, quando: new Date().getTime() + 10 * MIN });
+  sonecas.push({ id: atual.id, hora: atual.hora, texto: atual.texto, alarme: !!atual.alarme, quando: new Date().getTime() + 10 * MIN });
   grava('sonecas', sonecas); fechaAlerta();
 };
+
+/* ================= Alarmes ================= */
+var alarmes = le('alarmes', []), alDias = [];
+var LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+function proximaVez(hora, agora) {
+  return iso(deIso(iso(agora), hora) > agora ? agora : maisDias(agora, 1));
+}
+function tocaAlarme(a) {
+  /* um alarme passa na frente de um aviso que ficou aberto na tela */
+  if (atual && (!atual.alarme || a.desde - atual.desde > 10 * MIN)) {
+    clearInterval(bipes);
+    if (!atual.alarme) { fila.push(atual); }
+    atual = null;
+  }
+  fila.unshift(a);
+}
+function verificaAlarmes(agora) {
+  var hoje = iso(agora), mudou = false, tocou = false;
+  function vez(id, hora, nome) {
+    var t = deIso(hoje, hora).getTime(), chave = 'al|' + id + '|' + hoje + '|' + hora;
+    if (agora < t || agora - t >= 10 * MIN || avisados[chave]) { return false; }
+    avisados[chave] = agora.getTime(); tocou = true;
+    tocaAlarme({ id: id, hora: hora, texto: nome, alarme: true, desde: agora.getTime() });
+    return true;
+  }
+  alarmes.forEach(function (a) {
+    if (!a.ligado) { return; }
+    if (a.dias.length) { if (a.dias.indexOf(agora.getDay()) >= 0) { vez(a.id, a.hora, a.nome); } return; }
+    if (a.data < hoje || (a.data === hoje && vez(a.id, a.hora, a.nome))) { a.ligado = false; mudou = true; }
+  });
+  google.itens.forEach(function (e) { if (e.data === hoje && nomeDeAlarme(e)) { vez(e.id, e.hora, nomeDeAlarme(e)); } });
+  if (tocou) { grava('avisados', avisados); }
+  if (mudou) { grava('alarmes', alarmes); }
+}
+function listaProximos(agora) {
+  var l = [], j, d;
+  alarmes.forEach(function (a) {
+    if (!a.ligado) { return; }
+    if (!a.dias.length) { l.push({ q: deIso(a.data, a.hora), nome: a.nome }); return; }
+    for (j = 0; j < 8; j++) {
+      d = maisDias(agora, j);
+      if (a.dias.indexOf(d.getDay()) >= 0 && deIso(iso(d), a.hora) > agora) { l.push({ q: deIso(iso(d), a.hora), nome: a.nome }); break; }
+    }
+  });
+  google.itens.forEach(function (e) { if (nomeDeAlarme(e)) { l.push({ q: deIso(e.data, e.hora), nome: nomeDeAlarme(e), google: true }); } });
+  return l.filter(function (x) { return x.q > agora; }).sort(function (a, b) { return a.q - b.q; });
+}
+var alTexto = '';
+function desenhaProxAlarme(agora) {
+  var p = listaProximos(agora)[0], t = '', dia;
+  if (p && p.q - agora < 7 * 1440 * MIN) {
+    dia = iso(p.q) === iso(agora) ? '' : iso(p.q) === iso(maisDias(agora, 1)) ? 'amanhã, ' : CURTOS[p.q.getDay()] + ', ';
+    t = 'Alarme ' + dia + hm(p.q) + (somLivre() ? '' : '. Toque na tela para ativar o som');
+  }
+  if (t !== alTexto) { alTexto = t; texto('proxAlarme', t); }
+}
+function mudaAlarmes(nova) {
+  if (!grava('alarmes', nova)) { texto('alErro', 'O iPad não deixou salvar o alarme.'); return false; }
+  alarmes = nova; texto('alErro', ''); desenhaAlarmes(); return true;
+}
+/* Ligar ou criar depois da hora não faz tocar na mesma hora. */
+function prepara(a) {
+  var agora = new Date();
+  if (!a.dias.length) { a.data = proximaVez(a.hora, agora); }
+  if (deIso(iso(agora), a.hora) <= agora) { avisados['al|' + a.id + '|' + iso(agora) + '|' + a.hora] = agora.getTime(); grava('avisados', avisados); }
+  return a;
+}
+function nomeDias(a) {
+  var d = a.dias.join('');
+  if (!d) { return a.ligado ? nomeDia(a.data).toLowerCase() : 'uma vez'; }
+  return d === '0123456' ? 'todo dia' : d === '12345' ? 'segunda a sexta' : d === '06' ? 'fim de semana' :
+    a.dias.map(function (n) { return CURTOS[n]; }).join(', ');
+}
+function desenhaAlarmes() {
+  var c = $('alLista'), g = listaProximos(new Date()).filter(function (x) { return x.google; });
+  c.innerHTML = '';
+  alarmes.slice().sort(function (a, b) { return a.hora < b.hora ? -1 : 1; }).forEach(function (a) {
+    var l = document.createElement('div'), ch = document.createElement('input'), ap = document.createElement('button');
+    l.className = 'linha alarme' + (a.ligado ? '' : ' off');
+    poe(l, 'hr', a.hora); poe(l, 'ds', a.nome + ', ' + nomeDias(a));
+    ch.type = 'checkbox'; ch.className = 'chave'; ch.checked = a.ligado; ch.setAttribute('aria-label', 'Alarme das ' + a.hora);
+    ch.onchange = function () {
+      mudaAlarmes(alarmes.map(function (x) {
+        if (x !== a) { return x; }
+        var n = { id: a.id, hora: a.hora, nome: a.nome, dias: a.dias, data: a.data, ligado: !a.ligado };
+        return n.ligado ? prepara(n) : n;
+      }));
+    };
+    ap.className = 'ap'; ap.textContent = 'Apagar';
+    ap.onclick = function () {
+      if (ap.textContent === 'Apagar') { ap.textContent = 'Confirmar'; return; }
+      sonecas = sonecas.filter(function (s) { return s.id !== a.id; }); grava('sonecas', sonecas);
+      mudaAlarmes(alarmes.filter(function (x) { return x !== a; }));
+    };
+    l.appendChild(ap); l.appendChild(ch); c.appendChild(l);
+  });
+  g.slice(0, 8).forEach(function (x) {
+    var l = document.createElement('div');
+    l.className = 'linha alarme'; poe(l, 'hr', hm(x.q)); poe(l, 'ds', x.nome + ', ' + nomeDia(iso(x.q)).toLowerCase() + ' (Google Agenda)');
+    c.appendChild(l);
+  });
+  c.style.display = c.childNodes.length ? '' : 'none';
+}
+function desenhaDias() {
+  var c = $('alDias'); c.innerHTML = '';
+  LETRAS.forEach(function (t, n) {
+    var b = document.createElement('button');
+    b.textContent = t; b.className = alDias.indexOf(n) >= 0 ? 'sim' : '';
+    b.setAttribute('aria-label', DIAS[n]); b.setAttribute('aria-pressed', alDias.indexOf(n) >= 0 ? 'true' : 'false');
+    b.onclick = function () {
+      alDias = alDias.indexOf(n) >= 0 ? alDias.filter(function (x) { return x !== n; }) : alDias.concat(n).sort();
+      desenhaDias();
+    };
+    c.appendChild(b);
+  });
+}
+function guardaFrase() {
+  ajustes.frase = $('alFrase').value.replace(/^\s+|\s+$/g, ''); grava('ajustes', ajustes);
+}
+$('abrirAlarmes').onclick = function () {
+  alDias = []; $('alHora').value = ''; $('alNome').value = ''; $('alFrase').value = ajustes.frase || ''; texto('alErro', '');
+  desenhaDias(); desenhaAlarmes(); mostra('jAlarmes', true); $('jAlarmes').scrollTop = 0;
+};
+$('alSalvar').onclick = function () {
+  var h = $('alHora').value.slice(0, 5);
+  if (!/^\d\d:\d\d$/.test(h)) { texto('alErro', 'Escolha a hora do alarme.'); return; }
+  if (mudaAlarmes(alarmes.concat(prepara({ id: 'a' + new Date().getTime(), hora: h, nome: maiuscula($('alNome').value.replace(/^\s+|\s+$/g, '')) || 'Alarme', dias: alDias, ligado: true })))) {
+    document.activeElement.blur(); alDias = []; desenhaDias(); $('alHora').value = ''; $('alNome').value = ''; $('jAlarmes').scrollTop = 0;
+  }
+};
+$('alFrase').onchange = guardaFrase;
+$('alTestar').onclick = function () { guardaFrase(); if (ajustes.frase) { diz(ajustes.frase); } };
+$('alFechar').onclick = function () { guardaFrase(); document.activeElement.blur(); mostra('jAlarmes', false); };
 
 /* ================= Notícias ================= */
 var guardadas = le('noticias', { quando: 0, itens: [] });
@@ -979,7 +1167,7 @@ $('aSalvar').onclick = function () {
   var rss = $('aRss').value.replace(/\s/g, '');
   ajustes = {
     fontes: FONTES.filter(function (f) { return $('fonte_' + f.id).checked; }).map(function (f) { return f.id; }),
-    rss: /^https?:\/\/.+/i.test(rss) ? rss : '', noite: $('aNoite').value, voz: $('aVoz').checked, g: ajustes.g || null
+    rss: /^https?:\/\/.+/i.test(rss) ? rss : '', noite: $('aNoite').value, voz: $('aVoz').checked, g: ajustes.g || null, frase: ajustes.frase || ''
   };
   grava('ajustes', ajustes);
   document.activeElement.blur(); mostra('jAjustes', false); noite(new Date()); buscaNoticias();
@@ -1017,6 +1205,7 @@ function passo() {
     noite(d); desenhaAgenda();
   }
   verificaAvisos(d);
+  desenhaProxAlarme(d);
   if (d.getTime() > trocaEm && noticias.length) { pos++; desenhaNoticia(); }
   if (ajustes.g && d.getTime() - gBuscou > ATUALIZAR_GOOGLE) { buscaGoogle(); }
   if (d.getTime() - buscouEm > ATUALIZAR_NOTICIAS) { buscaNoticias(); }
