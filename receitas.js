@@ -52,7 +52,8 @@ if (!termo) { texto('rAviso', 'Diga o nome de um prato, como "bolo de cenoura".'
 texto('rAviso', 'Procurando ' + termo + '…');
 var palavras = termo.split(' ').filter(function (p) { return p.length > 2; });
 var tentativas = ['intitle:"' + termo + '"', palavras.map(function (p) { return 'intitle:' + p; }).join(' '), termo];
-(function tenta(n) {
+(function tenta(n, semIA) {
+if (n === 2 && !semIA) { criaIA(termo, function () { esta = ++vez; tenta(2, true); }); return; }
 if (!tentativas[n]) { tentativas[n] = termo; }
 pede('action=query&list=search&srlimit=8&srsearch=' + encodeURIComponent(tentativas[n] + ' prefix:' + BASE), function (v) {
 if (esta !== vez) { return; }
@@ -65,20 +66,41 @@ return;
 /* primeiro o nome igual; depois, o mais curto parecido fica com a busca */
 var alvo = simples(termo), igual = l.filter(function (t) { return simples(t.slice(BASE.length)) === alvo; })[0];
 if (igual) { l.splice(l.indexOf(igual), 1); l.unshift(igual); }
-opcoes(l, n < 2 ? 0 : -1);
+opcoes(l, n < 2 ? 0 : -1, termo);
 });
 })(0);
 }
-function opcoes(l, qual) {
+/* Prato que o livro não tem: o Gemini escreve, pelo script do Google. Vai só o nome do prato. */
+function criaIA(termo, seNao) {
+var esta = ++vez;
+limpaTela(); texto('rAviso', 'Criando a receita de ' + termo + '… Leva alguns segundos.');
+if (!A.google()) { seNao(); return; }
+A.chamaGoogle(A.google(), { acao: 'receitaIA', termo: termo }, function (erro, itens, r) {
+if (esta !== vez) { return; }
+if (erro || !r || !r.ingredientes) { seNao(); return; }
+texto('rAviso', ''); texto('rTitulo', r.titulo);
+texto('rFonte', 'Receita criada por IA (Gemini), não testada. Confira tempos, quantidades e alergias antes de fazer.');
+var b = [];
+if (r.resumo) { b.push({ tipo: 'p', texto: r.resumo }); }
+b.push({ tipo: 'h3', texto: 'Ingredientes' }, { tipo: 'ul', itens: r.ingredientes }, { tipo: 'h3', texto: 'Preparo' }, { tipo: 'ol', itens: r.preparo });
+parte([{ blocos: b }], 0);
+});
+}
+function opcoes(l, qual, termo) {
 var c = $('rOpcoes');
 c.innerHTML = '';
 texto('rAviso', qual < 0 ? 'Não achei esse prato. Veja se alguma destas serve:' : l.length > 1 ? 'Achei ' + l.length + '. Toque para trocar:' : '');
 if (l.length > 1 || qual < 0) {
 l.forEach(function (t, i) {
 var b = cria('button', '', i === qual ? 'sim' : '', t.slice(BASE.length).replace(/^\s+/, ''));
-b.onclick = function () { opcoes(l, i); };
+b.onclick = function () { opcoes(l, i, termo); };
 c.appendChild(b);
 });
+}
+if (qual >= 0 && A.google()) {
+var ia = cria('button', '', '', 'Criar outra com IA');
+ia.onclick = function () { criaIA(termo, function () { opcoes(l, qual, termo); texto('rAviso', 'A IA não respondeu agora. Tente de novo daqui a pouco.'); }); };
+c.appendChild(ia);
 }
 if (qual >= 0) { abre(l[qual]); }
 }
