@@ -1229,7 +1229,7 @@ function passo() {
 desenhaNoticia();
 passo();
 setInterval(passo, 1000);
-  window.Assistente = { $: $, texto: texto, mostra: mostra, chamaGoogle: chamaGoogle, google: function () { return ajustes.g; }, diz: diz, itens: function () { return google.itens; }, ehReceita: ehReceita, ehVideo: ehVideo }; ['musica.js', 'receitas.js', 'video.js'].forEach(function (f) { var m = document.createElement('script'); m.src = f; document.body.appendChild(m); });
+  window.Assistente = { $: $, texto: texto, mostra: mostra, chamaGoogle: chamaGoogle, google: function () { return ajustes.g; }, diz: diz, itens: function () { return google.itens; }, ehReceita: ehReceita, ehVideo: ehVideo }; ['musica.js', 'receitas.js', 'video.js', 'tempo.js'].forEach(function (f) { var m = document.createElement('script'); m.src = f; document.body.appendChild(m); });
 })();
 </script>
 </body>
