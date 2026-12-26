@@ -43,8 +43,8 @@ function meu() { return $('vTela').getAttribute('data-id') === esta && !!$('vTel
 limite = setTimeout(function () { if (meu()) { falhou('O vídeo não abriu aqui.'); } }, 20000);
 comPlayer(function () {
 if (!meu() || !$('vAlvo')) { return; }
-player = new window.YT.Player('vAlvo', { videoId: v.id, playerVars: { autoplay: 1, playsinline: 1, rel: 0, hl: 'pt' }, events: {
-onReady: function () { if (meu()) { clearTimeout(limite); texto('vErro', ''); } },
+player = new window.YT.Player('vAlvo', { videoId: v.id, playerVars: { playsinline: 1, rel: 0, hl: 'pt' }, events: {
+onReady: function (e) { if (meu()) { clearTimeout(limite); texto('vErro', ''); e.target.unMute(); e.target.setVolume(100); } },
 onError: function (e) { if (meu()) { falhou(e.data === 101 || e.data === 150 ? 'O dono deste vídeo não deixa tocar fora do YouTube.' : 'Este vídeo não abriu aqui.'); } }
 } });
 });
