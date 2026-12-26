@@ -1,0 +1,69 @@
+/* Tema de vidro. Sem desfoque de verdade, que trava em iPad antigo: o papel de parede já é suave
+   e as folhas usam o próprio papel de parede como fundo. */
+body.noite { color: #fff; background: #0b1f4d no-repeat; background-size: 100% 100%; }
+body.manha { background-color: #1d4c94; background-image: radial-gradient(circle at 6% 104%, rgba(232,128,92,0.95) 0%, rgba(232,128,92,0) 42%), radial-gradient(circle at 96% 98%, rgba(126,84,204,0.95) 0%, rgba(126,84,204,0) 46%), radial-gradient(circle at 74% 4%, rgba(46,150,190,0.95) 0%, rgba(46,150,190,0) 44%), linear-gradient(160deg, #143a80 0%, #2c67b4 100%); }
+body.tarde { background-color: #12468f; background-image: radial-gradient(circle at 4% 102%, rgba(20,150,150,0.95) 0%, rgba(20,150,150,0) 46%), radial-gradient(circle at 98% 100%, rgba(104,82,214,0.95) 0%, rgba(104,82,214,0) 50%), radial-gradient(circle at 78% 0%, rgba(30,134,206,0.95) 0%, rgba(30,134,206,0) 46%), linear-gradient(160deg, #0c357e 0%, #1f62b4 100%); }
+body.poente { background-color: #3a2a6e; background-image: radial-gradient(circle at 8% 104%, rgba(226,98,66,0.95) 0%, rgba(226,98,66,0) 46%), radial-gradient(circle at 98% 96%, rgba(190,52,112,0.95) 0%, rgba(190,52,112,0) 50%), radial-gradient(circle at 80% 0%, rgba(104,62,176,0.95) 0%, rgba(104,62,176,0) 48%), linear-gradient(160deg, #1f1d58 0%, #573788 100%); }
+body.madrugada { color: #e5e5ea; background-color: #03040a; background-image: radial-gradient(circle at 6% 104%, rgba(20,52,92,0.9) 0%, rgba(20,52,92,0) 46%), radial-gradient(circle at 98% 98%, rgba(52,30,88,0.9) 0%, rgba(52,30,88,0) 48%); }
+
+/* O vidro: cor de fundo (quanto maior, menos transparente), reflexo na diagonal e borda de luz */
+body.noite .widget, body.noite .miolo, body.noite .topoIcone {
+  background-color: rgba(8,20,56,0.3);
+  background-image: -webkit-linear-gradient(315deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.07) 32%, rgba(255,255,255,0.03) 68%, rgba(255,255,255,0.13) 100%);
+  background-image: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.07) 32%, rgba(255,255,255,0.03) 68%, rgba(255,255,255,0.13) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), inset 0 1px 0 1px rgba(255,255,255,0.3), 0 10px 30px rgba(0,0,0,0.2);
+}
+body.claro .widget, body.claro .miolo, body.claro .topoIcone { background-color: rgba(8,20,56,0.06); }
+body.fosco .widget, body.fosco .miolo, body.fosco .topoIcone { background-color: rgba(8,20,56,0.62); }
+body.madrugada .widget, body.madrugada .miolo, body.madrugada .topoIcone { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); background-image: none; background-color: rgba(120,140,180,0.13); }
+body.madrugada.claro .widget, body.madrugada.claro .miolo, body.madrugada.claro .topoIcone { background-color: rgba(120,140,180,0.07); }
+body.madrugada.fosco .widget, body.madrugada.fosco .miolo, body.madrugada.fosco .topoIcone { background-color: #1c1c1e; }
+.widget { border-radius: 30px; }
+.miolo { border-radius: 32px; }
+
+/* Botões de vidro */
+body.noite .redondo { background: rgba(255,255,255,0.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); }
+body.noite .fichas button { background: rgba(255,255,255,0.16); color: #fff; }
+body.noite .fichas .sim { background: #fff; color: #0b2a66; }
+body.noite #alDias button { background: rgba(255,255,255,0.16); }
+body.noite #alDias .sim { background: #fff; color: #0b2a66; }
+body.noite #mBotoes #mToca { background: #fff; color: #0b2a66; }
+
+/* Música e receitas ao lado do relógio */
+.topoIcone { position: absolute; top: 0; width: 60px; height: 60px; border-radius: 30px; color: #fff; text-align: center; z-index: 1; }
+.topoIcone svg { width: 30px; height: 30px; stroke-width: 2; }
+#abrirMusica { left: 0; }
+#abrirReceita { right: 0; margin: 0; }
+#data { padding: 14px 66px 0; }
+
+/* Folhas */
+.janela { background: inherit; }
+#alerta { background: #000; }
+body.noite #alerta .miolo { background: none; box-shadow: none; }
+body.noite .grupo { background: rgba(255,255,255,0.12); }
+body.noite .linha { border-color: rgba(255,255,255,0.2); }
+body.noite .linha:first-child { border-top: 0; }
+body.noite .chave { background: rgba(255,255,255,0.3); }
+body.noite .chave:checked { background: #30b350; }
+body.noite #mTrilho:before { background: rgba(255,255,255,0.28); }
+body.noite #mNivel { background: #fff; }
+body.noite #mCapa { background-color: rgba(255,255,255,0.14); }
+body.noite #mes .tem i { background: rgba(255,255,255,0.24); }
+body.noite #mes .hoje i { background: #e0281e; }
+body.noite select option { color: #000; background: #fff; }
+::-webkit-input-placeholder { color: rgba(255,255,255,0.66); }
+::placeholder { color: rgba(255,255,255,0.66); }
+
+/* Textos: claros o bastante para ler sobre o vidro */
+body.noite .dia, body.noite .item .h, body.noite .vazio, body.noite #fonte, body.noite #mes .fraco, body.noite .linha .campo, body.noite .cab, body.noite .nota, body.noite #nFonte, body.noite .alarme .ds, body.noite #mArtista, body.noite .faixa .fb, body.noite #dQuem, body.noite .linha.espera, body.noite .linha.compra.pego { color: rgba(255,255,255,0.94); }
+body.noite .linha .campo.todo { color: #fff; }
+body.noite .topo button, body.noite .linha.azul, body.noite .linha.aqui, body.noite #cMais, body.noite #mBuscar, body.noite #rBuscar { color: #cfe6ff; }
+body.noite .vermelho, body.noite .linha.apaga, body.noite .erro, body.noite .alarme .ap { color: #ffc9c2; }
+body.noite #dBarras i { background: #fff; }
+.item:before { background: #7cc4ff; }
+.item.repete:before { background: #ffc266; }
+.item.inteiro:before { background: #7be495; }
+body.noite #foto { opacity: 1; }
+body.madrugada #foto { opacity: 0.6; }
+
+@media (max-width: 700px) { .topoIcone { width: 48px; height: 48px; } #data { padding: 8px 52px 0; font-size: 19px; } }
