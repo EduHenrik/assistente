@@ -454,7 +454,7 @@ function nomeDia(s) {
 
 /* ================= Agenda na tela ================= */
 function desenhaAgenda() {
-  var lista = $('lista'), oc = ocorrencias(), agora = new Date(), ultimo = '', i, el, b, h, t;
+  var lista = $('lista'), rolagem = $('lista').scrollTop, oc = ocorrencias(), agora = new Date(), ultimo = '', i, el, b, h, t;
   lista.innerHTML = '';
   if (ajustes.g && gErro && agora - google.quando > 10 * MIN) {
     el = document.createElement('div'); el.className = 'dia vermelho';
@@ -480,6 +480,7 @@ function desenhaAgenda() {
     b.onclick = (function (ev) { return function () { if (ev.google) { abreGoogle(ev); } else { abreForm(ev); } }; })(oc[i].ev);
     lista.appendChild(b);
   }
+  lista.scrollTop = rolagem;
   desenhaProximo(oc, agora);
   desenhaMes(agora);
 }
@@ -579,8 +580,8 @@ $('fApagar').onclick = function () {
    Com a ligação ativa, o que é criado no iPad também vai para lá. */
 /* Só o endereço, para não precisar digitar no iPad. Sem a chave ele não mostra nada; a chave NUNCA deve ficar neste arquivo. */
 var PONTE = 'https://script.google.com/macros/s/AKfycbztNdwdLn04irOsBOy_oUl8qxqzRc9kPnJlp_YOlz-R3mkk2SUYOLWC5O0cRmcQanth/exec';
-var ATUALIZAR_GOOGLE = 3 * MIN;
-var gErro = '', gBuscou = 0, gVez = 0;
+var ATUALIZAR_GOOGLE = 30000, GOOGLE_COM_ERRO = 3 * MIN;   /* com erro, espera mais para não forçar o limite do Google */
+var gErro = '', gBuscou = 0, gVez = 0, gBuscando = false, gGravou = 0;
 
 function sorteia() {
   var b = new Uint8Array(16), s = '', i;
@@ -632,17 +633,23 @@ function chamaGoogle(g, dados, fim) {
   x.send(JSON.stringify(dados));
 }
 function guardaGoogle(itens) {
+  var antes = JSON.stringify(google.itens), tinhaErro = !!gErro, mudou;
   google = { quando: new Date().getTime(), itens: itens.map(function (e) {
     return { id: e.id, texto: String(e.texto), data: e.data, hora: e.hora, rep: 'nao', aviso: typeof e.aviso === 'number' ? e.aviso : 10, google: true };
   }) };
   gErro = ''; gBuscou = google.quando; gVez++;
-  grava('google', google); comprasDoGoogle(); desenhaAgenda();
+  mudou = JSON.stringify(google.itens) !== antes;
+  if (mudou || google.quando - gGravou > 10 * MIN) { grava('google', google); gGravou = google.quando; }
+  comprasDoGoogle();
+  if (mudou || tinhaErro) { desenhaAgenda(); }
 }
 function buscaGoogle() {
-  if (!ajustes.g) { return; }
+  if (!ajustes.g || gBuscando) { return; }
   var g = ajustes.g, vez = ++gVez;
+  gBuscando = true;
   gBuscou = new Date().getTime();
   chamaGoogle(g, { acao: 'listar' }, function (erro, itens) {
+    gBuscando = false; gBuscou = new Date().getTime();
     if (vez !== gVez || ajustes.g !== g) { return; }      /* resposta velha */
     if (erro) { gErro = erro; desenhaAgenda(); } else { guardaGoogle(itens); }
   });
@@ -1207,7 +1214,7 @@ function passo() {
   verificaAvisos(d);
   desenhaProxAlarme(d);
   if (d.getTime() > trocaEm && noticias.length) { pos++; desenhaNoticia(); }
-  if (ajustes.g && d.getTime() - gBuscou > ATUALIZAR_GOOGLE) { buscaGoogle(); }
+  if (ajustes.g && d.getTime() - gBuscou >= (gErro ? GOOGLE_COM_ERRO : ATUALIZAR_GOOGLE)) { buscaGoogle(); }
   if (d.getTime() - buscouEm > ATUALIZAR_NOTICIAS) { buscaNoticias(); }
 }
 desenhaNoticia();
