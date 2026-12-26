@@ -16,11 +16,18 @@ janela.innerHTML = '<div class="miolo"><div class="topo"><button id="rLer" class
 document.body.appendChild(janela);
 var vez = 0, espera = null, lendo = false, ouvido = null;
 
+/* iPad antigo pode não aceitar a conexão do Wikilivros: aí o script do Google busca por ele. */
+var peloScript = false;
 function pede(url, fim) {
+if (peloScript) {
+if (!A.google()) { fim(null); return; }
+A.chamaGoogle(A.google(), { acao: 'receita', caminho: url }, function (erro, itens, v) { fim(erro ? null : v); });
+return;
+}
 var x = new XMLHttpRequest();
-x.open('GET', API + url, true); x.timeout = 20000;
+x.open('GET', API + url, true); x.timeout = 8000;
 x.onload = function () { var v = null; try { v = JSON.parse(x.responseText); } catch (e) { v = null; } fim(v); };
-x.onerror = x.ontimeout = function () { fim(null); };
+x.onerror = x.ontimeout = function () { peloScript = true; pede(url, fim); };
 x.send();
 }
 function simples(s) {
