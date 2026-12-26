@@ -246,6 +246,7 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
   <p id="cErro" class="erro"></p>
   <div id="cLista" class="grupo"></div>
   <p id="cVazio" class="nota" style="margin-top:0">A lista está vazia. Para adicionar vários de uma vez, separe por vírgula.</p>
+  <p id="cDica" class="nota" style="margin-top:0">Pela Alexa: “adicione ao calendário: comprar leite, hoje”.</p>
   <div id="cLimpaGrupo" class="grupo"><button id="cLimpar" class="linha apaga">Limpar comprados</button></div>
 </div></div>
 
@@ -353,7 +354,14 @@ var sonecas = le('sonecas', []);
 var google = le('google', { quando: 0, itens: [] });   /* cópia do Google Agenda, para funcionar sem internet */
 var ajustes = le('ajustes', { fontes: ['g1', 'bbc', 'abr'], rss: '', noite: 'auto', voz: true });
 
-function todos() { return eventos.concat(google.itens); }
+/* "Comprar leite" sem hora vai só para a lista de compras; com hora, aparece nos dois lugares. */
+function itensDeCompra(ev) {
+  var m = /^\s*comprar\s+(.+)$/i.exec(ev.texto);
+  return m ? m[1].split(/\s*[,;]\s*|\s+e\s+/i) : [];
+}
+function todos() {
+  return eventos.concat(google.itens.filter(function (e) { return e.hora || !itensDeCompra(e).length; }));
+}
 
 function ocorre(ev, dia) {
   var s = iso(dia);
@@ -587,7 +595,7 @@ function guardaGoogle(itens) {
     return { id: e.id, texto: String(e.texto), data: e.data, hora: e.hora, rep: 'nao', aviso: typeof e.aviso === 'number' ? e.aviso : 10, google: true };
   }) };
   gErro = ''; gBuscou = google.quando; gVez++;
-  grava('google', google); desenhaAgenda();
+  grava('google', google); comprasDoGoogle(); desenhaAgenda();
 }
 function buscaGoogle() {
   if (!ajustes.g) { return; }
@@ -904,6 +912,7 @@ function desenhaCompras() {
   for (i = 0; i < compras.length; i++) { if (compras[i].pego) { linha(compras[i]); } }
   texto('nCompras', faltam ? String(faltam) : '');
   $('cLista').style.display = compras.length ? '' : 'none';
+  $('cDica').style.display = ajustes.g ? '' : 'none';
   $('cVazio').style.display = compras.length ? 'none' : '';
   $('cLimpaGrupo').style.display = faltam < compras.length ? '' : 'none';
 }
@@ -911,9 +920,9 @@ function mudaCompras(nova) {
   if (!grava('compras', nova)) { texto('cErro', 'O iPad não deixou salvar a lista.'); return false; }
   compras = nova; texto('cErro', ''); desenhaCompras(); return true;
 }
-$('cForm').onsubmit = function () {
+function somaCompras(nomes) {
   var nova = compras.slice();
-  $('cTexto').value.split(/[,;\n]/).forEach(function (n) {
+  nomes.forEach(function (n) {
     var i;
     n = n.replace(/\s+/g, ' ').replace(/^ | $/g, '');
     if (!n) { return; }
@@ -923,9 +932,30 @@ $('cForm').onsubmit = function () {
     }
     nova.push({ nome: n, pego: false });
   });
-  if (mudaCompras(nova)) { $('cTexto').value = ''; }
+  return mudaCompras(nova);
+}
+$('cForm').onsubmit = function () {
+  if (somaCompras($('cTexto').value.split(/[,;\n]/))) { $('cTexto').value = ''; }
   return false;
 };
+/* Cada evento entra uma vez só, para não voltar depois de "Limpar comprados".
+   Nos que se repetem, entra de novo quando chega a vez seguinte. */
+var comprasVistas = le('comprasVistas', {});
+function comprasDoGoogle() {
+  var hoje = iso(new Date()), primeiro = {}, nomes = [], vistas = {}, k, e, id;
+  google.itens.forEach(function (e) {
+    if (e.data < hoje || !itensDeCompra(e).length) { return; }
+    id = e.id.split('|')[0];
+    if (!primeiro[id] || e.data < primeiro[id].data) { primeiro[id] = e; }
+  });
+  for (k in comprasVistas) { if (comprasVistas[k] >= hoje) { vistas[k] = comprasVistas[k]; } }
+  for (k in primeiro) {
+    e = primeiro[k];
+    if (!vistas[e.id]) { vistas[e.id] = e.data; nomes = nomes.concat(itensDeCompra(e)); }
+  }
+  if (nomes.length && !somaCompras(nomes)) { return; }
+  comprasVistas = vistas; grava('comprasVistas', vistas);
+}
 $('cLimpar').onclick = function () { mudaCompras(compras.filter(function (x) { return !x.pego; })); };
 $('abrirCompras').onclick = function () { texto('cErro', ''); desenhaCompras(); mostra('jCompras', true); $('jCompras').scrollTop = 0; };
 $('cFechar').onclick = function () { document.activeElement.blur(); mostra('jCompras', false); };
