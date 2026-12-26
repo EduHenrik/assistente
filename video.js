@@ -1,0 +1,110 @@
+/* Vídeos do YouTube: busca pelo script do Google, player oficial do YouTube. */
+(function () {
+'use strict';
+var A = window.Assistente, $ = A.$, texto = A.texto, mostra = A.mostra;
+function cria(tag, id, classe, conteudo) { var e = document.createElement(tag); if (id) { e.id = id; } if (classe) { e.className = classe; } if (conteudo) { e.textContent = conteudo; } return e; }
+document.head.appendChild(cria('style', '', '', '#abrirMusica, #abrirVideo, #abrirReceita { width: 54px; height: 54px; border-radius: 27px; }#abrirVideo { left: 62px; }#data { padding: 11px 60px 0 122px; font-size: 23px; white-space: nowrap; }#jVideo { z-index: 6; }#jVideo .miolo { width: 860px; }#vTela { position: relative; height: 0; padding-bottom: 56.25%; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #000; }#vTela iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }#vTitulo { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 0 8px 12px; }#vSafari { display: block; }#vCampo .campo.todo { width: 78%; }#vBuscar { position: absolute; right: 0; top: 0; height: 54px; padding: 0 16px; font-weight: 600; color: #cfe6ff; }.linha.filme { min-height: 94px; padding: 12px 16px 12px 140px; line-height: 22px; }.filme i { position: absolute; left: 0; top: 12px; width: 124px; height: 70px; border-radius: 10px; background: #000 center center no-repeat; background-size: cover; }.filme .fa { display: block; font-weight: 600; max-height: 44px; overflow: hidden; }.filme .fb { display: block; font-size: 15px; color: rgba(255,255,255,0.94); }.filme.aqui .fa { color: #cfe6ff; }@media (max-width: 700px) { #abrirMusica, #abrirVideo, #abrirReceita { width: 44px; height: 44px; }#abrirVideo { left: 50px; }#data { padding: 9px 46px 0 98px; font-size: 16px; } }'));
+var botao = cria('button', 'abrirVideo', 'topoIcone');
+botao.setAttribute('aria-label', 'Vídeos do YouTube');
+botao.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M10.3 9.3v5.4l4.6-2.7z" fill="currentColor" stroke-width="1"/></svg>';
+$('relogio').appendChild(botao);
+var janela = cria('div', 'jVideo', 'janela some');
+janela.innerHTML = '<div class="miolo"><div class="topo"><h2>Vídeos</h2><button id="vFechar" class="dirt">OK</button></div><div id="vPlayer" class="some"><div id="vTela"></div><h3 id="vTitulo"></h3><p id="vErro" class="erro"></p><div class="grupo"><a id="vSafari" class="linha azul" target="_blank" rel="noopener">Abrir no Safari</a></div></div><form id="vCampo" class="grupo" action="#"><div class="linha"><input id="vTermo" class="campo todo" type="text" maxlength="100" autocomplete="off" autocorrect="off" placeholder="Fale ou digite o vídeo" aria-label="Nome do vídeo"><button id="vBuscar" type="submit">Buscar</button></div></form><p id="vAviso" class="nota"></p><div id="vLista" class="grupo some"></div></div>';
+document.body.appendChild(janela);
+var vez = 0, espera = null, limite = null, player = null;
+
+/* O YouTube manda títulos com códigos como &quot;. Vira texto puro. */
+function limpo(s) { return new DOMParser().parseFromString(String(s).replace(/</g, '&lt;'), 'text/html').documentElement.textContent; }
+function fecha() {
+clearTimeout(limite); player = null;
+$('vTela').innerHTML = ''; mostra('vPlayer', false);
+}
+function falhou(t) { clearTimeout(limite); texto('vErro', t + ' Toque em "Abrir no Safari".'); }
+var esperando = null;
+function comPlayer(fim) {
+if (window.YT && window.YT.Player) { fim(); return; }
+esperando = fim;
+if ($('ytApi')) { $('ytApi').parentNode.removeChild($('ytApi')); }
+var s = cria('script', 'ytApi');
+s.src = 'https://www.youtube.com/iframe_api';
+s.onerror = function () { if (esperando) { esperando = null; falhou('Este iPad não conseguiu carregar o player.'); } };
+document.body.appendChild(s);
+}
+window.onYouTubeIframeAPIReady = function () { var f = esperando; esperando = null; if (f) { f(); } };
+function abre(v) {
+var esta;
+fecha(); esta = v.id;
+mostra('vPlayer', true); texto('vTitulo', limpo(v.titulo)); texto('vErro', '');
+$('vSafari').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+$('vSafari').onclick = function () { if (player && player.pauseVideo) { player.pauseVideo(); } };
+janela.scrollTop = 0;
+$('vTela').appendChild(cria('div', 'vAlvo')); $('vTela').setAttribute('data-id', esta);
+function meu() { return $('vTela').getAttribute('data-id') === esta && !!$('vTela').firstChild; }
+limite = setTimeout(function () { if (meu()) { falhou('O vídeo não abriu aqui.'); } }, 20000);
+comPlayer(function () {
+if (!meu() || !$('vAlvo')) { return; }
+player = new window.YT.Player('vAlvo', { videoId: v.id, playerVars: { autoplay: 1, playsinline: 1, rel: 0, hl: 'pt' }, events: {
+onReady: function () { if (meu()) { clearTimeout(limite); texto('vErro', ''); } },
+onError: function (e) { if (meu()) { falhou(e.data === 101 || e.data === 150 ? 'O dono deste vídeo não deixa tocar fora do YouTube.' : 'Este vídeo não abriu aqui.'); } }
+} });
+});
+}
+function busca(termo) {
+var esta = ++vez, c = $('vLista');
+clearTimeout(espera);
+termo = termo.replace(/\s+/g, ' ').replace(/^ | $/g, '');
+if (!termo) { texto('vAviso', 'Diga o que você quer ver, como "como fazer pão caseiro".'); return; }
+fecha(); mostra('vLista', false); c.innerHTML = '';
+if (!A.google()) { texto('vAviso', 'Ligue o Google em Ajustes para buscar vídeos.'); return; }
+texto('vAviso', 'Procurando ' + termo + '…');
+A.chamaGoogle(A.google(), { acao: 'video', termo: termo }, function (erro, itens, l) {
+if (esta !== vez) { return; }
+if (erro || !l) { texto('vAviso', 'Não consegui buscar vídeos agora. ' + (erro || 'Tente de novo daqui a pouco.')); return; }
+if (!l.length) { texto('vAviso', 'Não achei vídeos de "' + termo + '".'); return; }
+texto('vAviso', 'Toque em um vídeo para abrir.');
+l.forEach(function (v) {
+if (!/^[\w-]{11}$/.test(v.id)) { return; }
+var b = cria('button', '', 'linha filme'), i = cria('i');
+i.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg")';
+b.appendChild(i); b.appendChild(cria('span', '', 'fa', limpo(v.titulo))); b.appendChild(cria('span', '', 'fb', limpo(v.canal)));
+b.onclick = function () {
+[].forEach.call(c.children, function (x) { x.className = 'linha filme' + (x === b ? ' aqui' : ''); });
+abre(v);
+};
+c.appendChild(b);
+});
+mostra('vLista', true);
+});
+}
+function abreJanela(termo) {
+mostra('jVideo', true); janela.scrollTop = 0;
+$('vTermo').value = termo || '';
+if (termo) { busca(termo); return; }
+vez++; fecha(); mostra('vLista', false);
+texto('vAviso', 'Toque no microfone do teclado e fale. A busca começa sozinha.'); $('vTermo').focus();
+}
+A.video = abreJanela;
+botao.onclick = function () { abreJanela(''); };
+$('vFechar').onclick = function () { vez++; clearTimeout(espera); $('vTermo').blur(); fecha(); mostra('jVideo', false); };
+$('vCampo').onsubmit = function () { $('vTermo').blur(); busca($('vTermo').value); return false; };
+$('vTermo').oninput = function () {
+clearTimeout(espera);
+if (this.value.replace(/\s/g, '').length < 3) { return; }
+espera = setTimeout(function () { $('vTermo').blur(); busca($('vTermo').value); }, 2500);
+};
+/* Pela Alexa: evento "vídeo ..." ou "youtube ..." abre a busca uma vez. Um aviso ou alarme pausa o vídeo. */
+function vistos() { try { return JSON.parse(localStorage.getItem('videosVistos')) || {}; } catch (e) { return {}; } }
+setInterval(function () {
+if (player && player.pauseVideo && !/some/.test($('alerta').className)) { player.pauseVideo(); }
+var d = new Date(), hoje = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), v = null, novo = '';
+A.itens().forEach(function (e) {
+if (e.data < hoje || !A.ehVideo(e)) { return; }
+v = v || vistos();
+if (!v[e.id]) { v[e.id] = e.data; novo = e.texto; }
+});
+if (!novo) { return; }
+Object.keys(v).forEach(function (k) { if (v[k] < hoje) { delete v[k]; } });
+try { localStorage.setItem('videosVistos', JSON.stringify(v)); } catch (e) { return; }
+abreJanela(novo.replace(/^\s*(v[ií]deos?|youtube)\s+(d[eoa]s?\s+|sobre\s+)?/i, ''));
+}, 1000);
+})();
