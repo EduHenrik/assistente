@@ -107,6 +107,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .linha { display: block; position: relative; width: 100%; min-height: 54px; padding-right: 16px; font-size: 19px; line-height: 54px; text-align: left; border-top: 1px solid #dcdce0; }
 .linha:first-child { border-top: 0; }
 .linha.azul { color: #0060df; }
+a.linha { text-decoration: none; }
+.linha.espera, .noite .linha.espera { color: #8e8e93; }
 .linha.apaga { color: #d70015; }
 .campo { height: 52px; margin: 0; padding: 0; font-size: 19px; border: 0; border-radius: 0; background: none; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; }
 .linha .campo { position: absolute; right: 16px; top: 0; width: 58%; text-align: right; color: #56565b; }
@@ -222,12 +224,15 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
       <option value="-1">Nenhum</option>
     </select></label>
   </div>
+  <div id="gApple" class="grupo"><label class="linha">Também no calendário da Apple<input id="fApple" class="chave" type="checkbox"></label></div>
   <div id="gApagar" class="grupo"><button id="fApagar" class="linha apaga">Apagar</button></div>
 </div></div>
 
 <div id="jGoogle" class="janela some"><div class="miolo">
   <div class="topo"><h2>Compromisso</h2><button id="gFechar" class="dirt">OK</button></div>
   <div class="grupo"><div class="linha" id="gTitulo" style="line-height:1.35;padding-top:14px;padding-bottom:14px;word-wrap:break-word"></div><div class="linha" id="gQuando"></div></div>
+  <div class="grupo"><a id="gIcs" class="linha azul" target="_blank" rel="noopener"></a></div>
+  <p class="nota">O iPad abre o Safari e pede para confirmar. Tocar duas vezes cria o compromisso repetido na Apple.</p>
   <p class="nota">Este compromisso está no Google Agenda. Para mudar ou apagar, use o Google Agenda no celular ou no computador.</p>
 </div></div>
 
@@ -465,7 +470,7 @@ function abreForm(ev, data) {
   $('fRep').value = ev ? ev.rep : 'nao';
   $('fAviso').value = String(ev ? ev.aviso : 10);
   texto('fApagar', 'Apagar');
-  mostra('gApagar', !!ev); mostra('fErro', false); mostra('jForm', true);
+  mostra('gApagar', !!ev); mostra('gApple', !ev && !!ajustes.g); $('fApple').checked = false; mostra('fErro', false); mostra('jForm', true);
 }
 function erroForm(m) { texto('fErro', m); mostra('fErro', true); }
 
@@ -507,7 +512,7 @@ var gErro = '', gBuscou = 0, gVez = 0;
 
 function chamaGoogle(g, dados, fim) {
   var x = new XMLHttpRequest(), acabou = false;
-  function volta(erro, itens) { if (!acabou) { acabou = true; fim(erro, itens); } }
+  function volta(erro, itens, codigo) { if (!acabou) { acabou = true; fim(erro, itens, codigo); } }
   dados.chave = g.chave;
   x.open('POST', g.url, true);
   x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');   /* evita a consulta prévia, que o Google recusa */
@@ -517,7 +522,7 @@ function chamaGoogle(g, dados, fim) {
     try { v = JSON.parse(x.responseText); } catch (e) { v = null; }
     if (!v) { volta('O Google não respondeu como esperado. Confira o endereço e se o acesso está como "Qualquer pessoa".'); return; }
     if (!v.ok) { volta(v.erro === 'chave' ? 'A chave está errada.' : 'O script do Google deu erro.'); return; }
-    volta('', v.itens);
+    volta('', v.itens, v.codigo);
   };
   x.onerror = function () { volta('Não consegui falar com o Google. Confira o Wi-Fi e o endereço.'); };
   x.ontimeout = function () { volta('O Google demorou demais para responder.'); };
@@ -548,13 +553,32 @@ function enviaGoogle(ev) {
     enviando = false; texto('fSalvar', 'Salvar');
     if (erro) { erroForm(erro + ' O compromisso não foi confirmado; toque em Salvar para tentar de novo.'); return; }
     document.activeElement.blur(); mostra('jForm', false);
+    if ($('fApple').checked) { abreGoogle(ev); }
+  });
+}
+/* O script prepara um arquivo de calendário que vale por 10 minutos; o iPad abre e adiciona. */
+var icsVez = 0;
+function preparaApple(ev) {
+  var a = $('gIcs'), vez = ++icsVez, g = ajustes.g;
+  a.removeAttribute('href'); a.className = 'linha espera'; texto('gIcs', 'Preparando…'); a.onclick = null;
+  if (!g) { texto('gIcs', 'Ligue o Google Agenda nos Ajustes'); return; }
+  chamaGoogle(g, { acao: 'ics', texto: ev.texto.slice(0, 140), data: ev.data, hora: ev.hora, rep: ev.rep, aviso: ev.aviso }, function (erro, itens, codigo) {
+    if (vez !== icsVez) { return; }
+    a.className = 'linha azul';
+    if (erro || !/^[0-9a-f]{32}$/.test(codigo)) {
+      texto('gIcs', 'Não deu certo. Tocar para tentar de novo');
+      a.onclick = function () { preparaApple(ev); return false; };
+      return;
+    }
+    a.href = g.url + '?ics=' + codigo; texto('gIcs', 'Adicionar ao calendário da Apple');
   });
 }
 function abreGoogle(ev) {
+  preparaApple(ev);
   texto('gTitulo', ev.texto); texto('gQuando', nomeDia(ev.data) + (ev.hora ? ', ' + ev.hora : ', dia todo'));
   mostra('jGoogle', true);
 }
-$('gFechar').onclick = function () { mostra('jGoogle', false); };
+$('gFechar').onclick = function () { icsVez++; mostra('jGoogle', false); };
 function telaGoogle(msg) {
   var g = ajustes.g;
   texto('gLigar', g ? 'Ligar de novo' : 'Ligar'); $('gDesligar').style.display = g ? '' : 'none';
