@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Assistente</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Assistente">
+<meta name="format-detection" content="telephone=no">
+<!--
+  Feito para iPads antigos: JavaScript ES5, sem grid, sem variáveis CSS,
+  sem bibliotecas. Os compromissos ficam salvos no próprio iPad (localStorage).
+-->
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #000; background: #4a78c8;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+button:active { opacity: 0.55; }
+button:focus, input:focus, select:focus, textarea:focus { outline: none; }
+.some { display: none !important; }
+
+/* ---------- Papel de parede: já é suave, então dispensa desfoque (pesado em iPad antigo) ---------- */
+body.manha { background: #5a8fd6 radial-gradient(circle at 12% 105%, #ffc9a3 0%, rgba(255,201,163,0) 48%) no-repeat;
+  background-image: radial-gradient(circle at 8% 108%, #ffc39b 0%, rgba(255,195,155,0) 50%), radial-gradient(circle at 98% 92%, #b79bf0 0%, rgba(183,155,240,0) 55%), linear-gradient(180deg, #2f6cc4 0%, #6fa6e2 100%); }
+body.tarde { background-image: radial-gradient(circle at 5% 105%, #38c6c0 0%, rgba(56,198,192,0) 55%), radial-gradient(circle at 100% 100%, #7d7bf0 0%, rgba(125,123,240,0) 60%), linear-gradient(180deg, #1558b8 0%, #3f8de0 100%); }
+body.poente { background-image: radial-gradient(circle at 10% 108%, #ff9466 0%, rgba(255,148,102,0) 55%), radial-gradient(circle at 100% 95%, #e0578c 0%, rgba(224,87,140,0) 58%), linear-gradient(180deg, #33307e 0%, #7c4fa8 100%); }
+body.noite { background: #000; color: #fff; }
+
+/* ---------- Widgets ---------- */
+.widget { position: absolute; border-radius: 26px; overflow: hidden; background: rgba(255,255,255,0.86); }
+.noite .widget { background: #1c1c1e; }
+.vermelho { color: #d70015; }
+.noite .vermelho { color: #ff6961; }
+
+#relogio { position: absolute; left: 20px; top: 20px; width: 55%; height: 64%; color: #fff; }
+#data { font-size: 25px; line-height: 32px; font-weight: 600; text-align: center; padding-top: 6px; }
+#hora { font-size: 18.8vw; line-height: 1.04; font-weight: 600; letter-spacing: -0.045em; text-align: center; white-space: nowrap; }
+.noite #relogio { color: #e5e5ea; }
+
+#mes { left: 0; bottom: 0; width: 49%; height: 204px; padding: 12px 14px 0; color: #000; }
+#mes .nome { font-size: 14px; line-height: 20px; font-weight: 700; padding-left: 9px; text-transform: uppercase; }
+#mes .c { float: left; width: 14.28%; height: 24px; font-size: 14px; line-height: 24px; font-weight: 500; text-align: center; }
+#mes .fraco { color: #636366; font-size: 12px; font-weight: 600; }
+#mes i { display: block; width: 24px; height: 24px; margin: 0 auto; font-style: normal; border-radius: 12px; }
+#mes .tem i { background: rgba(0,0,0,0.1); }
+#mes .hoje i { background: #ff3b30; background: #e0281e; color: #fff; font-weight: 700; }
+#proximo { right: 0; bottom: 0; width: 48.5%; height: 204px; padding: 14px 18px; color: #000; }
+#proximo .q { font-size: 14px; line-height: 20px; font-weight: 700; text-transform: uppercase; }
+#proximo .g { font-size: 36px; line-height: 42px; font-weight: 600; letter-spacing: -0.02em; margin-top: 8px; white-space: nowrap; }
+#proximo .t { font-size: 20px; line-height: 25px; max-height: 75px; overflow: hidden; margin-top: 4px; }
+.noite #mes, .noite #proximo { color: #fff; }
+.noite #mes .fraco { color: #98989f; }
+.noite #mes .tem i { background: #3a3a3c; }
+.noite #mes .hoje i { background: #e0281e; }
+
+#agenda { right: 20px; top: 20px; height: 64%; left: 55%; margin-left: 32px; }
+#agendaTopo { position: absolute; left: 0; right: 0; top: 0; height: 68px; padding: 12px 12px 0 22px; }
+#agendaTopo h1 { margin: 0; font-size: 26px; line-height: 44px; font-weight: 700; letter-spacing: -0.01em; float: left; }
+.redondo { width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,0.07); color: #0060df; text-align: center; }
+.noite .redondo { background: #2c2c2e; color: #409cff; }
+#novo { float: right; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; pointer-events: none; }
+#lista { position: absolute; left: 0; right: 0; top: 68px; bottom: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 22px 14px; }
+.dia { font-size: 15px; line-height: 20px; font-weight: 600; color: #56565b; padding: 12px 0 6px; }
+.item { position: relative; display: block; width: 100%; text-align: left; padding: 5px 0 5px 15px; min-height: 50px; margin-bottom: 6px; overflow: hidden; }
+.item:before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 5px; border-radius: 3px; background: #007aff; }
+.item.repete:before { background: #ff9500; }
+.item.inteiro:before { background: #34c759; }
+.item .t { display: block; font-size: 19px; line-height: 23px; font-weight: 600; word-wrap: break-word; }
+.item .h { display: block; font-size: 15px; line-height: 19px; color: #56565b; }
+.item.foi { opacity: 0.6; }
+.vazio { font-size: 19px; line-height: 1.45; color: #56565b; padding-top: 6px; }
+.noite .dia, .noite .item .h, .noite .vazio { color: #a1a1a8; }
+
+#noticias { left: 20px; right: 20px; bottom: 20px; top: 64%; margin-top: 34px; }
+#foto { position: absolute; left: 14px; top: 14px; bottom: 14px; width: 28%; border-radius: 16px; background: center center no-repeat; background-size: cover; display: none; }
+.comFoto #foto { display: block; }
+.noite #foto { opacity: 0.6; }
+#noticias .corpo { position: absolute; left: 22px; right: 16px; top: 14px; bottom: 0; }
+#noticias.comFoto .corpo { left: 28%; margin-left: 32px; }
+#fonte { font-size: 15px; line-height: 20px; font-weight: 600; color: #56565b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.noite #fonte { color: #a1a1a8; }
+#manchete { display: block; width: 100%; max-height: 93px; overflow: hidden; text-align: left; font-size: 25px; line-height: 31px; font-weight: 700; letter-spacing: -0.01em; margin-top: 3px; }
+#barra { position: absolute; left: 0; right: 0; bottom: 14px; height: 44px; }
+#barra button { float: left; margin-right: 10px; }
+#barra #ouvir { width: auto; padding: 0 20px; font-size: 17px; font-weight: 600; }
+#barra .dir { float: right; margin: 0 0 0 10px; }
+
+/* ---------- Folhas ---------- */
+.janela { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 5; }
+.miolo { width: 620px; max-width: 94%; margin: 28px auto; padding: 0 18px 20px; color: #000; background: #f2f2f7; border-radius: 26px; }
+.topo { position: relative; height: 64px; margin: 0 -4px 6px; text-align: center; }
+.topo h2 { margin: 0; font-size: 19px; line-height: 64px; font-weight: 600; }
+.topo button { position: absolute; top: 8px; height: 48px; padding: 0 6px; font-size: 19px; color: #0060df; }
+.topo .esq { left: 0; }
+.topo .dirt { right: 0; font-weight: 600; }
+.grupo { background: #fff; border-radius: 16px; margin-bottom: 20px; padding-left: 18px; overflow: hidden; }
+.linha { display: block; position: relative; width: 100%; min-height: 54px; padding-right: 16px; font-size: 19px; line-height: 54px; text-align: left; border-top: 1px solid #dcdce0; }
+.linha:first-child { border-top: 0; }
+.linha.azul { color: #0060df; }
+.linha.apaga { color: #d70015; }
+.campo { height: 52px; margin: 0; padding: 0; font-size: 19px; border: 0; border-radius: 0; background: none; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; }
+.linha .campo { position: absolute; right: 16px; top: 0; width: 58%; text-align: right; color: #56565b; }
+.linha select.campo { text-align-last: right; }
+.linha .campo.todo { position: static; width: 100%; text-align: left; color: #000; }
+textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 12px 0; font-size: 16px; line-height: 1.35; }
+.chave { position: absolute; right: 16px; top: 11px; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: #d1d1d6; -webkit-appearance: none; appearance: none; -webkit-transition: background-color 0.2s; transition: background-color 0.2s; }
+.chave:before { content: ""; position: absolute; left: 2px; top: 2px; width: 28px; height: 28px; border-radius: 14px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.25); -webkit-transition: -webkit-transform 0.2s; transition: transform 0.2s; }
+.chave:checked { background: #34c759; }
+.chave:checked:before { -webkit-transform: translateX(20px); transform: translateX(20px); }
+.cab { font-size: 15px; font-weight: 600; color: #56565b; margin: 0 18px 7px; }
+.nota { font-size: 15px; line-height: 1.4; color: #56565b; margin: -12px 18px 20px; }
+.erro { font-size: 17px; line-height: 1.4; color: #d70015; margin: 0 18px 16px; }
+.erro:empty { display: none; }
+#nFoto { height: 300px; margin-bottom: 18px; border-radius: 18px; background: center center no-repeat; background-size: cover; }
+#nTitulo { font-size: 28px; line-height: 1.22; font-weight: 700; letter-spacing: -0.01em; margin: 0 8px 12px; }
+#nFonte { font-size: 15px; font-weight: 600; color: #56565b; margin: 0 8px 6px; }
+#nTexto { font-size: 19px; line-height: 1.5; margin: 0 8px 22px; }
+
+.noite .miolo { color: #fff; background: #1c1c1e; }
+.noite .grupo { background: #2c2c2e; }
+.noite .linha { border-color: #48484a; }
+.noite .linha .campo.todo { color: #fff; }
+.noite input.campo { color-scheme: dark; }
+.noite .linha .campo, .noite .cab, .noite .nota, .noite #nFonte { color: #a1a1a8; }
+.noite .topo button, .noite .linha.azul { color: #409cff; }
+.noite .linha.apaga, .noite .erro { color: #ff6961; }
+.noite .chave { background: #545458; }
+.noite .chave:checked { background: #30b350; }
+
+/* ---------- Aviso ---------- */
+#alerta { background: #000; color: #fff; z-index: 9; text-align: center; }
+#alerta .miolo { width: auto; max-width: 820px; margin: 0 auto; padding: 13vh 24px 24px; background: none; color: #fff; }
+#alertaTexto { font-size: 40px; line-height: 1.2; font-weight: 600; word-wrap: break-word; }
+#alertaHora { font-size: 170px; line-height: 1.1; font-weight: 600; letter-spacing: -0.045em; margin-bottom: 44px; }
+#alerta button { display: block; width: 400px; max-width: 100%; height: 76px; margin: 0 auto 16px; border-radius: 38px; font-size: 24px; font-weight: 600; }
+#alertaSoneca { background: #ff9f0a; color: #000; }
+#alertaOk { background: #3a3a3c; color: #fff; }
+
+/* ---------- iPad em pé ---------- */
+@media (orientation: portrait) {
+  #relogio { left: 20px; right: 20px; width: auto; height: 46%; }
+  #hora { font-size: 28vw; }
+  #agenda { left: 20px; margin-left: 0; top: 46%; margin-top: 34px; height: 25%; }
+  #noticias { top: 71%; margin-top: 48px; }
+}
+@media (max-width: 700px) {
+  #mes { display: none; }
+  #relogio { height: 38%; }
+  #proximo { width: 100%; height: 130px; padding: 10px 18px; }
+  #proximo .g { font-size: 26px; line-height: 30px; margin-top: 2px; }
+  #proximo .t { max-height: 50px; }
+  #agenda { top: 38%; height: 30%; }
+  #noticias { top: 68%; }
+  .comFoto #foto { display: none; }
+  #noticias .corpo, #noticias.comFoto .corpo { left: 18px; right: 14px; margin: 0; top: 10px; }
+  #manchete { font-size: 17px; line-height: 22px; max-height: 66px; }
+  #alertaHora { font-size: 110px; }
+}
+</style>
+</head>
+<body>
+
+<div id="relogio">
+  <div id="data"></div>
+  <div id="hora">--:--</div>
+  <div id="mes" class="widget"></div>
+  <div id="proximo" class="widget"></div>
+</div>
+
+<div id="agenda" class="widget">
+  <div id="agendaTopo"><h1>Compromissos</h1><button id="novo" class="redondo" aria-label="Adicionar compromisso"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div id="lista"></div>
+</div>
+
+<div id="noticias" class="widget">
+  <div id="foto"></div>
+  <div class="corpo">
+    <div id="fonte">Notícias</div>
+    <button id="manchete">Carregando notícias…</button>
+    <div id="barra">
+      <button id="antes" class="redondo" aria-label="Notícia anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="depois" class="redondo" aria-label="Próxima notícia"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="abrirAjustes" class="redondo dir" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+      <button id="ouvir" class="redondo dir">Ouvir resumo</button>
+    </div>
+  </div>
+</div>
+
+<div id="jForm" class="janela some"><div class="miolo">
+  <div class="topo"><button id="fCancelar" class="esq">Cancelar</button><h2 id="formTitulo"></h2><button id="fSalvar" class="dirt">Salvar</button></div>
+  <p id="fErro" class="erro some"></p>
+  <div class="grupo"><div class="linha"><input id="fTexto" class="campo todo" type="text" maxlength="140" autocomplete="off" placeholder="Título" aria-label="Título"></div></div>
+  <div class="grupo">
+    <label class="linha">Dia<input id="fData" class="campo" type="date"></label>
+    <label class="linha">Hora<input id="fHora" class="campo" type="time"></label>
+  </div>
+  <p class="nota">Sem hora, o compromisso vale para o dia todo e não toca aviso.</p>
+  <div class="grupo">
+    <label class="linha">Repetir<select id="fRep" class="campo">
+      <option value="nao">Nunca</option>
+      <option value="dia">Todo dia</option>
+      <option value="util">Segunda a sexta</option>
+      <option value="semana">Toda semana</option>
+      <option value="mes">Todo mês</option>
+    </select></label>
+    <label class="linha">Aviso<select id="fAviso" class="campo">
+      <option value="0">Na hora</option>
+      <option value="10">10 minutos antes</option>
+      <option value="30">30 minutos antes</option>
+      <option value="60">1 hora antes</option>
+      <option value="1440">1 dia antes</option>
+      <option value="-1">Nenhum</option>
+    </select></label>
+  </div>
+  <div id="gApagar" class="grupo"><button id="fApagar" class="linha apaga">Apagar</button></div>
+</div></div>
+
+<div id="jNoticia" class="janela some"><div class="miolo">
+  <div class="topo"><h2>Notícia</h2><button id="nFechar" class="dirt">OK</button></div>
+  <div id="nFoto"></div>
+  <p id="nFonte"></p>
+  <h3 id="nTitulo"></h3>
+  <p id="nTexto"></p>
+  <div class="grupo"><button id="nAbrir" class="linha azul">Ler no site</button></div>
+</div></div>
+
+<div id="jAjustes" class="janela some"><div class="miolo">
+  <div class="topo"><button id="aCancelar" class="esq">Cancelar</button><h2>Ajustes</h2><button id="aSalvar" class="dirt">Salvar</button></div>
+  <div class="cab">Notícias</div>
+  <div class="grupo" id="aFontes"></div>
+  <div class="grupo"><div class="linha"><input id="aRss" class="campo todo" type="url" autocapitalize="off" autocorrect="off" placeholder="Outra fonte (endereço RSS)" aria-label="Outra fonte, endereço RSS"></div></div>
+  <div class="cab">Tela e avisos</div>
+  <div class="grupo">
+    <label class="linha">Modo escuro<select id="aNoite" class="campo">
+      <option value="auto">Das 21h às 6h</option>
+      <option value="sempre">Sempre</option>
+      <option value="nunca">Nunca</option>
+    </select></label>
+    <label class="linha">Falar o compromisso no aviso<input id="aVoz" class="chave" type="checkbox"></label>
+    <button id="aTestar" class="linha azul">Testar aviso</button>
+  </div>
+  <div class="cab">Cópia de segurança</div>
+  <div class="grupo">
+    <div class="linha" style="line-height:normal"><textarea id="aCopia" class="campo todo" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Texto da cópia de segurança"></textarea></div>
+    <button id="aRestaurar" class="linha azul">Restaurar</button>
+  </div>
+  <p class="nota">Copie este texto e guarde em outro lugar. Para recuperar, cole aqui e toque em Restaurar.</p>
+  <p id="aMsg" class="erro"></p>
+</div></div>
+
+<div id="alerta" class="janela some"><div class="miolo">
+  <div id="alertaTexto"></div>
+  <div id="alertaHora"></div>
+  <button id="alertaSoneca">Lembrar em 10 min</button>
+  <button id="alertaOk">OK</button>
+</div></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ================= Configuração ================= */
+var FONTES = [
+  { id: 'g1', nome: 'G1', url: 'https://g1.globo.com/rss/g1/' },
+  { id: 'bbc', nome: 'BBC News Brasil', url: 'https://feeds.bbci.co.uk/portuguese/rss.xml' },
+  { id: 'abr', nome: 'Agência Brasil', url: 'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml' }
+];
+var CONVERSOR = 'https://api.rss2json.com/v1/api.json?rss_url=';
+var ATUALIZAR_NOTICIAS = 30 * 60000;
+var TROCAR_MANCHETE = 15000;
+var MIN = 60000;
+
+var DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/* ================= Utilidades ================= */
+function $(id) { return document.getElementById(id); }
+function mostra(id, sim) { $(id).className = $(id).className.replace(/ ?some/g, '') + (sim ? '' : ' some'); }
+function texto(id, t) { $(id).textContent = t; }
+function d2(n) { return (n < 10 ? '0' : '') + n; }
+function iso(d) { return d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()); }
+function hm(d) { return d2(d.getHours()) + ':' + d2(d.getMinutes()); }
+function deIso(s, h) {
+  var a = s.split('-'), b = (h || '00:00').split(':');
+  return new Date(+a[0], a[1] - 1, +a[2], +b[0], +b[1]);
+}
+function maisDias(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function maiuscula(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function le(chave, padrao) {
+  try { var v = JSON.parse(localStorage.getItem(chave)); return v === null ? padrao : v; }
+  catch (e) { return padrao; }
+}
+function grava(chave, v) {
+  try { localStorage.setItem(chave, JSON.stringify(v)); return true; }
+  catch (e) { return false; }
+}
+
+/* ================= Dados ================= */
+var eventos = le('eventos', []);
+var avisados = le('avisados', {});   /* id|data|hora -> instante */
+var sonecas = le('sonecas', []);
+var ajustes = le('ajustes', { fontes: ['g1', 'bbc', 'abr'], rss: '', noite: 'auto', voz: true });
+
+function ocorre(ev, dia) {
+  var s = iso(dia);
+  if (s < ev.data) { return false; }
+  if (s === ev.data) { return ev.rep !== 'util' || (dia.getDay() > 0 && dia.getDay() < 6); }
+  if (ev.rep === 'dia') { return true; }
+  if (ev.rep === 'util') { return dia.getDay() > 0 && dia.getDay() < 6; }
+  if (ev.rep === 'semana') { return deIso(ev.data).getDay() === dia.getDay(); }
+  if (ev.rep === 'mes') {
+    var ultimo = new Date(dia.getFullYear(), dia.getMonth() + 1, 0).getDate();
+    return dia.getDate() === Math.min(deIso(ev.data).getDate(), ultimo);
+  }
+  return false;
+}
+
+/* Próximos 7 dias completos; depois disso, só a próxima vez de cada compromisso. */
+function ocorrencias() {
+  var hoje = new Date(), saida = [], i, j, dia, achou;
+  for (i = 0; i < eventos.length; i++) {
+    achou = false;
+    for (j = 0; j < 7; j++) {
+      dia = maisDias(hoje, j);
+      if (ocorre(eventos[i], dia)) { saida.push({ ev: eventos[i], data: iso(dia) }); achou = true; }
+    }
+    if (achou) { continue; }
+    if (eventos[i].data > iso(maisDias(hoje, 6)) && eventos[i].rep !== 'util') {
+      saida.push({ ev: eventos[i], data: eventos[i].data });
+    } else if (eventos[i].rep !== 'nao') {
+      for (j = 7; j < 400; j++) {
+        dia = maisDias(hoje, j);
+        if (ocorre(eventos[i], dia)) { saida.push({ ev: eventos[i], data: iso(dia) }); break; }
+      }
+    }
+  }
+  saida.sort(function (a, b) {
+    var x = a.data + (a.ev.hora || '00:00'), y = b.data + (b.ev.hora || '00:00');
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+  return saida;
+}
+
+function nomeDia(s) {
+  var hoje = new Date(), d = deIso(s);
+  if (s === iso(hoje)) { return 'Hoje'; }
+  if (s === iso(maisDias(hoje, 1))) { return 'Amanhã'; }
+  return maiuscula(DIAS[d.getDay()]) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] +
+    (d.getFullYear() !== hoje.getFullYear() ? ' de ' + d.getFullYear() : '');
+}
+
+/* ================= Agenda na tela ================= */
+function desenhaAgenda() {
+  var lista = $('lista'), oc = ocorrencias(), agora = new Date(), ultimo = '', i, el, b, h, t;
+  lista.innerHTML = '';
+  if (!oc.length) {
+    el = document.createElement('div'); el.className = 'vazio';
+    el.textContent = 'Nada marcado. Toque no + para criar o primeiro compromisso.';
+    lista.appendChild(el);
+  }
+  for (i = 0; i < oc.length; i++) {
+    if (oc[i].data !== ultimo) {
+      ultimo = oc[i].data;
+      el = document.createElement('div'); el.className = 'dia'; el.textContent = nomeDia(ultimo);
+      lista.appendChild(el);
+    }
+    b = document.createElement('button');
+    b.className = 'item' + (!oc[i].ev.hora ? ' inteiro' : oc[i].ev.rep !== 'nao' ? ' repete' : '') + (oc[i].ev.hora && deIso(oc[i].data, oc[i].ev.hora) < agora ? ' foi' : '');
+    h = document.createElement('span'); h.className = 'h'; h.textContent = oc[i].ev.hora || 'Dia todo';
+    t = document.createElement('span'); t.className = 't'; t.textContent = oc[i].ev.texto;
+    b.appendChild(t); b.appendChild(h);
+    b.onclick = (function (ev) { return function () { abreForm(ev); }; })(oc[i].ev);
+    lista.appendChild(b);
+  }
+  desenhaProximo(oc, agora);
+  desenhaMes(agora);
+}
+
+function falta(ms) {
+  var m = Math.ceil(ms / MIN), h = Math.floor(m / 60);
+  if (m < 60) { return 'em ' + m + ' min'; }
+  return 'em ' + h + ' h' + (m % 60 ? ' ' + (m % 60) : '');
+}
+function poe(pai, cl, t) {
+  var e = document.createElement('div'); e.className = cl; e.textContent = t; pai.appendChild(e); return e;
+}
+function desenhaProximo(oc, agora) {
+  var i, quando, p = $('proximo'), perto;
+  p.innerHTML = '';
+  for (i = 0; i < oc.length; i++) {
+    if (!oc[i].ev.hora) { continue; }
+    quando = deIso(oc[i].data, oc[i].ev.hora);
+    if (quando <= agora) { continue; }
+    perto = quando - agora < 12 * 60 * MIN;
+    poe(p, 'q vermelho', perto ? 'A seguir, ' + oc[i].ev.hora : nomeDia(oc[i].data).split(',')[0]);
+    poe(p, 'g', perto ? maiuscula(falta(quando - agora)) : oc[i].ev.hora);
+    poe(p, 't', oc[i].ev.texto);
+    return;
+  }
+  poe(p, 'q vermelho', 'A seguir');
+  poe(p, 'g', 'Livre');
+  poe(p, 't', 'Nenhum compromisso com hora marcada.');
+}
+function desenhaMes(agora) {
+  var c = $('mes'), a = agora.getFullYear(), m = agora.getMonth(), i, d, e, n;
+  var vazios = new Date(a, m, 1).getDay(), total = new Date(a, m + 1, 0).getDate();
+  /* mês de 6 semanas: linhas um pouco mais baixas para caber */
+  var alt = vazios + total > 35 ? '21px' : '24px';
+  c.innerHTML = '';
+  poe(c, 'nome vermelho', MESES[m]);
+  for (i = 0; i < 7; i++) { poe(c, 'c fraco', DIAS[i].charAt(0).toUpperCase()); }
+  for (i = 0; i < vazios; i++) { poe(c, 'c', '').style.height = alt; }
+  for (i = 1; i <= total; i++) {
+    d = new Date(a, m, i);
+    e = poe(c, 'c' + (temEvento(d) ? ' tem' : '') + (i === agora.getDate() ? ' hoje' : ''), '');
+    n = document.createElement('i'); n.textContent = i; e.appendChild(n);
+    e.style.height = alt; e.style.lineHeight = alt; n.style.height = n.style.width = alt;
+  }
+}
+function temEvento(d) { return eventos.some(function (ev) { return ocorre(ev, d); }); }
+
+/* ================= Formulário ================= */
+var editando = null;
+function abreForm(ev, data) {
+  var d = new Date();
+  editando = ev || null;
+  texto('formTitulo', ev ? 'Editar compromisso' : 'Novo compromisso');
+  $('fTexto').value = ev ? ev.texto : '';
+  $('fData').value = ev ? ev.data : data || iso(d);
+  $('fHora').value = ev ? ev.hora : '';
+  $('fRep').value = ev ? ev.rep : 'nao';
+  $('fAviso').value = String(ev ? ev.aviso : 10);
+  texto('fApagar', 'Apagar');
+  mostra('gApagar', !!ev); mostra('fErro', false); mostra('jForm', true);
+}
+function erroForm(m) { texto('fErro', m); mostra('fErro', true); }
+
+$('novo').onclick = function () { abreForm(null); };
+$('fCancelar').onclick = function () { document.activeElement.blur(); mostra('jForm', false); };
+$('fSalvar').onclick = function () {
+  var t = $('fTexto').value.replace(/^\s+|\s+$/g, ''), data = $('fData').value, hora = $('fHora').value.slice(0, 5);
+  var novo, copia, i;
+  if (!t) { erroForm('Escreva o que é o compromisso.'); return; }
+  if (!/^\d{4}-\d\d-\d\d$/.test(data)) { erroForm('Escolha o dia.'); return; }
+  if (hora && !/^\d\d:\d\d$/.test(hora)) { erroForm('Escolha a hora ou deixe vazio.'); return; }
+  novo = { id: editando ? editando.id : 'e' + new Date().getTime(), texto: t, data: data, hora: hora, rep: $('fRep').value, aviso: +$('fAviso').value };
+  copia = eventos.slice();
+  if (editando) { for (i = 0; i < copia.length; i++) { if (copia[i].id === novo.id) { copia[i] = novo; } } }
+  else { copia.push(novo); }
+  if (!grava('eventos', copia)) {
+    erroForm('O iPad não deixou salvar. Se o Safari estiver em navegação privada, saia dela e tente de novo.');
+    return;
+  }
+  eventos = copia;
+  document.activeElement.blur(); mostra('jForm', false); desenhaAgenda();
+};
+$('fApagar').onclick = function () {
+  if ($('fApagar').textContent === 'Apagar') { texto('fApagar', 'Toque de novo para apagar'); return; }
+  var id = editando.id;
+  eventos = eventos.filter(function (e) { return e.id !== id; });
+  sonecas = sonecas.filter(function (s) { return s.id !== id; });
+  grava('eventos', eventos); grava('sonecas', sonecas);
+  mostra('jForm', false); desenhaAgenda();
+};
+
+/* ================= Som e voz =================
+   O iOS só libera áudio depois de um toque na tela. */
+var audio = null, bipes = null, fala = null;
+function liberaAudio() {
+  var C = window.AudioContext || window.webkitAudioContext, s;
+  if (!C) { return; }
+  try {
+    if (!audio) {
+      audio = new C();
+      s = audio.createBufferSource(); s.buffer = audio.createBuffer(1, 1, 22050);
+      s.connect(audio.destination); s.start(0);
+    }
+    if (audio.state !== 'running' && audio.resume) { audio.resume(); }
+  } catch (e) { audio = null; }
+}
+document.addEventListener('touchend', liberaAudio, false);
+document.addEventListener('click', liberaAudio, false);
+
+function bipe() {
+  if (!audio) { return; }
+  var t = audio.currentTime, i, o, g;
+  for (i = 0; i < 2; i++) {
+    o = audio.createOscillator(); g = audio.createGain();
+    o.frequency.value = i ? 1046 : 784;
+    g.gain.setValueAtTime(0.0001, t + i * 0.22);
+    g.gain.linearRampToValueAtTime(0.5, t + i * 0.22 + 0.02);
+    g.gain.linearRampToValueAtTime(0.0001, t + i * 0.22 + 0.4);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t + i * 0.22); o.stop(t + i * 0.22 + 0.45);
+  }
+}
+function diz(t) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { return false; }
+  window.speechSynthesis.cancel();
+  fala = new window.SpeechSynthesisUtterance(t);
+  fala.lang = 'pt-BR';
+  fala.onend = fala.onerror = function () { texto('ouvir', 'Ouvir resumo'); };
+  window.speechSynthesis.speak(fala);
+  return true;
+}
+$('ouvir').onclick = function () {
+  if ($('ouvir').textContent === 'Parar') {
+    window.speechSynthesis.cancel(); texto('ouvir', 'Ouvir resumo'); return;
+  }
+  var d = new Date(), hoje = iso(d), partes, i;
+  var oc = ocorrencias().filter(function (o) { return o.data === hoje && (!o.ev.hora || deIso(o.data, o.ev.hora) > d); });
+  partes = ['Agora são ' + hm(d) + ', ' + DIAS[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + '.'];
+  if (!oc.length) { partes.push('Você não tem mais compromissos hoje.'); }
+  else {
+    partes.push('Seus compromissos de hoje:');
+    for (i = 0; i < oc.length; i++) { partes.push((oc[i].ev.hora ? 'às ' + oc[i].ev.hora + ', ' : '') + oc[i].ev.texto + '.'); }
+  }
+  if (noticias.length) {
+    partes.push('Notícias:');
+    for (i = 0; i < Math.min(5, noticias.length); i++) { partes.push(noticias[i].titulo + '.'); }
+  }
+  if (diz(partes.join(' '))) { texto('ouvir', 'Parar'); } else { texto('ouvir', 'Sem voz neste iPad'); }
+};
+
+/* ================= Avisos ================= */
+var fila = [], atual = null;
+function verificaAvisos(agora) {
+  var i, j, dia, ev, t, chave, resto = [], mudou = false;
+  for (i = 0; i < eventos.length; i++) {
+    ev = eventos[i];
+    if (!ev.hora || ev.aviso < 0) { continue; }
+    for (j = 0; j < 2; j++) {
+      dia = maisDias(agora, j);
+      if (!ocorre(ev, dia)) { continue; }
+      t = deIso(iso(dia), ev.hora).getTime() - ev.aviso * MIN;
+      chave = ev.id + '|' + iso(dia) + '|' + ev.hora;
+      /* até 10 min de atraso ainda avisa (ex.: página recarregada) */
+      if (agora >= t && agora - t < 10 * MIN && !avisados[chave]) {
+        avisados[chave] = agora.getTime(); mudou = true;
+        fila.push({ id: ev.id, hora: ev.hora, texto: ev.texto });
+      }
+    }
+  }
+  for (chave in avisados) {
+    if (agora - avisados[chave] > 3 * 1440 * MIN) { delete avisados[chave]; mudou = true; }
+  }
+  if (mudou) { grava('avisados', avisados); }
+  for (i = 0; i < sonecas.length; i++) {
+    if (sonecas[i].quando <= agora.getTime()) { fila.push(sonecas[i]); } else { resto.push(sonecas[i]); }
+  }
+  if (resto.length !== sonecas.length) { sonecas = resto; grava('sonecas', sonecas); }
+  if (!atual && fila.length) { abreAlerta(fila.shift()); }
+}
+function abreAlerta(a) {
+  var n = 0;
+  atual = a;
+  texto('alertaHora', a.hora); texto('alertaTexto', a.texto); mostra('alerta', true);
+  bipe();
+  clearInterval(bipes);
+  bipes = setInterval(function () {
+    n++;
+    if (n === 1 && ajustes.voz) { diz('Compromisso às ' + a.hora + '. ' + a.texto); return; }
+    if (n > 3 || !ajustes.voz) { bipe(); }
+    if (n > 30) { clearInterval(bipes); }
+  }, 2000);
+}
+function fechaAlerta() {
+  clearInterval(bipes);
+  if (window.speechSynthesis) { window.speechSynthesis.cancel(); }
+  atual = null; mostra('alerta', false);
+  if (fila.length) { abreAlerta(fila.shift()); }
+}
+$('alertaOk').onclick = fechaAlerta;
+$('alertaSoneca').onclick = function () {
+  sonecas.push({ id: atual.id, hora: atual.hora, texto: atual.texto, quando: new Date().getTime() + 10 * MIN });
+  grava('sonecas', sonecas); fechaAlerta();
+};
+
+/* ================= Notícias ================= */
+var guardadas = le('noticias', { quando: 0, itens: [] });
+var noticias = guardadas.itens, pos = 0, trocaEm = 0, buscouEm = 0, falhou = false, rodada = 0;
+
+function semHtml(h) {
+  var doc = new DOMParser().parseFromString(String(h || ''), 'text/html');
+  return (doc.body.textContent || '').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+}
+function achaFoto(n) {
+  var img = new DOMParser().parseFromString(String(n.description || '') + String(n.content || ''), 'text/html').querySelector('img');
+  var l = [n.thumbnail, n.enclosure && n.enclosure.link, n.enclosure && n.enclosure.thumbnail, img && img.getAttribute('src')], i;
+  for (i = 0; i < l.length; i++) { if (typeof l[i] === 'string' && /^https:\/\/[^"\\\s]+$/.test(l[i])) { return l[i]; } }
+  return '';
+}
+/* Só mostra a foto depois que ela carrega; se falhar, a manchete ocupa a largura toda. */
+function mostraFoto(url) {
+  var i = new Image();
+  $('noticias').className = 'widget'; $('foto').style.backgroundImage = 'none';
+  if (!url) { return; }
+  i.onload = function () {
+    if (!noticias[pos] || noticias[pos].foto !== url || i.width < 100) { return; }
+    $('foto').style.backgroundImage = 'url("' + url + '")'; $('noticias').className = 'widget comFoto';
+  };
+  i.src = url;
+}
+function fontesAtivas() {
+  var f = FONTES.filter(function (x) { return ajustes.fontes.indexOf(x.id) >= 0; });
+  if (ajustes.rss) { f.push({ id: 'rss', nome: '', url: ajustes.rss }); }
+  return f;
+}
+function buscaNoticias() {
+  var fontes = fontesAtivas(), faltam = fontes.length, listas = [], esta = ++rodada;
+  buscouEm = new Date().getTime();
+  if (!faltam) { noticias = []; desenhaNoticia(); return; }
+  fontes.forEach(function (f, k) {
+    var x = new XMLHttpRequest(), acabou = false;
+    function fim(itens) {
+      if (acabou) { return; }
+      acabou = true; listas[k] = itens; faltam--;
+      if (!faltam && esta === rodada) { junta(listas); }
+    }
+    x.open('GET', CONVERSOR + encodeURIComponent(f.url), true);
+    x.timeout = 25000;
+    x.onload = function () {
+      var r, itens = [];
+      try {
+        r = JSON.parse(x.responseText);
+        if (r.status === 'ok') {
+          itens = r.items.slice(0, 10).map(function (n) {
+            var resumo = semHtml(n.description || n.content);
+            return {
+              titulo: semHtml(n.title), resumo: resumo.length > 700 ? resumo.slice(0, 700) + '…' : resumo,
+              foto: achaFoto(n), link: /^https?:\/\//i.test(n.link) ? n.link : '',
+              fonte: f.nome || semHtml(r.feed && r.feed.title) || 'RSS', data: n.pubDate || ''
+            };
+          });
+        }
+      } catch (e) { itens = []; }
+      fim(itens);
+    };
+    x.onerror = x.ontimeout = function () { fim([]); };
+    x.send();
+  });
+}
+function junta(listas) {
+  var saida = [], i, k, tem = true;
+  for (i = 0; tem; i++) {           /* intercala as fontes */
+    tem = false;
+    for (k = 0; k < listas.length; k++) { if (listas[k][i]) { saida.push(listas[k][i]); tem = true; } }
+  }
+  falhou = !saida.length;
+  if (falhou) { buscouEm = new Date().getTime() - ATUALIZAR_NOTICIAS + 3 * MIN; }  /* tenta de novo em 3 min */
+  else {
+    noticias = saida; pos = 0;
+    guardadas = { quando: new Date().getTime(), itens: saida };
+    grava('noticias', guardadas);
+  }
+  desenhaNoticia();
+}
+function horaNoticia(s) {           /* o conversor devolve horário UTC */
+  var m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)/.exec(s), d;
+  if (!m) { return ''; }
+  d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]));
+  return (iso(d) === iso(new Date()) ? '' : d2(d.getDate()) + '/' + d2(d.getMonth() + 1) + ' ') + hm(d);
+}
+function rotulo(n) { var h = horaNoticia(n.data); return n.fonte + (h ? ', ' + h : ''); }
+function desenhaNoticia() {
+  trocaEm = new Date().getTime() + TROCAR_MANCHETE;
+  if (!noticias.length) {
+    texto('fonte', 'Notícias'); mostraFoto('');
+    texto('manchete', !fontesAtivas().length ? 'Nenhuma fonte escolhida. Abra Ajustes para escolher.' :
+      falhou ? 'Não consegui buscar as notícias. Confira o Wi-Fi; tento de novo em 3 minutos.' : 'Carregando notícias…');
+    return;
+  }
+  pos = (pos + noticias.length) % noticias.length;
+  texto('fonte', rotulo(noticias[pos]) + (falhou ? ' (sem conexão, última busca às ' + hm(new Date(guardadas.quando)) + ')' : ''));
+  texto('manchete', noticias[pos].titulo);
+  mostraFoto(noticias[pos].foto);
+}
+$('antes').onclick = function () { pos--; desenhaNoticia(); };
+$('depois').onclick = function () { pos++; desenhaNoticia(); };
+var aberta = null;
+$('manchete').onclick = function () {
+  if (!noticias.length) { return; }
+  aberta = noticias[pos];
+  texto('nFonte', rotulo(aberta)); texto('nTitulo', aberta.titulo); texto('nTexto', aberta.resumo);
+  $('nFoto').style.backgroundImage = aberta.foto ? 'url("' + aberta.foto + '")' : 'none';
+  mostra('nFoto', !!aberta.foto && $('noticias').className === 'widget comFoto');
+  mostra('nAbrir', !!aberta.link); $('nAbrir').parentNode.style.display = aberta.link ? '' : 'none'; mostra('jNoticia', true); $('jNoticia').scrollTop = 0;
+};
+$('nFechar').onclick = function () { mostra('jNoticia', false); };
+$('nAbrir').onclick = function () {
+  var a = document.createElement('a');
+  a.href = aberta.link; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+};
+
+/* ================= Ajustes ================= */
+$('abrirAjustes').onclick = function () {
+  var c = $('aFontes'); c.innerHTML = '';
+  FONTES.forEach(function (f) {
+    var l = document.createElement('label'), i = document.createElement('input');
+    l.className = 'linha'; i.className = 'chave'; i.type = 'checkbox'; i.id = 'fonte_' + f.id; i.checked = ajustes.fontes.indexOf(f.id) >= 0;
+    l.appendChild(document.createTextNode(f.nome)); l.appendChild(i); c.appendChild(l);
+  });
+  $('aRss').value = ajustes.rss; $('aNoite').value = ajustes.noite; $('aVoz').checked = ajustes.voz;
+  $('aCopia').value = JSON.stringify(eventos); texto('aMsg', '');
+  mostra('jAjustes', true); $('jAjustes').scrollTop = 0;
+};
+$('aCancelar').onclick = function () { document.activeElement.blur(); mostra('jAjustes', false); };
+$('aSalvar').onclick = function () {
+  var rss = $('aRss').value.replace(/\s/g, '');
+  ajustes = {
+    fontes: FONTES.filter(function (f) { return $('fonte_' + f.id).checked; }).map(function (f) { return f.id; }),
+    rss: /^https?:\/\/.+/i.test(rss) ? rss : '', noite: $('aNoite').value, voz: $('aVoz').checked
+  };
+  grava('ajustes', ajustes);
+  document.activeElement.blur(); mostra('jAjustes', false); noite(new Date()); buscaNoticias();
+};
+$('aTestar').onclick = function () {
+  liberaAudio();
+  abreAlerta({ id: 'teste', hora: hm(new Date()), texto: 'Teste de aviso' });
+};
+$('aRestaurar').onclick = function () {
+  var v, ok;
+  try { v = JSON.parse($('aCopia').value); } catch (e) { v = null; }
+  ok = Array.isArray(v) && v.every(function (e) {
+    return e && typeof e.id === 'string' && typeof e.texto === 'string' && /^\d{4}-\d\d-\d\d$/.test(e.data) &&
+      /^(\d\d:\d\d)?$/.test(e.hora) && /^(nao|dia|util|semana|mes)$/.test(e.rep) && typeof e.aviso === 'number';
+  });
+  if (!ok) { texto('aMsg', 'Esse texto não é uma cópia válida. Nada foi alterado.'); return; }
+  if (!window.confirm('Trocar os ' + eventos.length + ' compromissos atuais pelos ' + v.length + ' desta cópia?')) { return; }
+  if (!grava('eventos', v)) { texto('aMsg', 'O iPad não deixou salvar.'); return; }
+  eventos = v; desenhaAgenda(); texto('aMsg', 'Compromissos restaurados.');
+};
+
+/* ================= Relógio ================= */
+function noite(d) {
+  var h = d.getHours();
+  document.body.className = ajustes.noite === 'sempre' || (ajustes.noite === 'auto' && (h >= 21 || h < 6)) ? 'noite' :
+    h < 11 ? 'manha' : h < 16 ? 'tarde' : 'poente';
+}
+var minuto = '';
+function passo() {
+  var d = new Date(), m = iso(d) + hm(d);
+  if (m !== minuto) {
+    minuto = m;
+    texto('hora', hm(d));
+    texto('data', maiuscula(DIAS[d.getDay()]) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()]);
+    noite(d); desenhaAgenda();
+  }
+  verificaAvisos(d);
+  if (d.getTime() > trocaEm && noticias.length) { pos++; desenhaNoticia(); }
+  if (d.getTime() - buscouEm > ATUALIZAR_NOTICIAS) { buscaNoticias(); }
+}
+desenhaNoticia();
+passo();
+setInterval(passo, 1000);
+})();
+</script>
+</body>
+</html>
