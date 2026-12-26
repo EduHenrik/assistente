@@ -159,6 +159,11 @@ var u = d.appendChild(cria(b.tipo));
 b.itens.forEach(function (i) { u.appendChild(cria('li', '', '', i)); });
 });
 mostra('rLer', !!window.speechSynthesis);
+if (A.video) {
+var vv = cria('button', '', '', 'Ver em vídeo');
+vv.onclick = function () { paraLer(); A.video('receita ' + $('rTitulo').textContent); };
+c.appendChild(vv);
+}
 $('rLer').onclick = function () {
 if (lendo) { paraLer(); return; }
 A.diz($('rTitulo').textContent + '. ' + l[qual].blocos.map(function (b) { return b.itens ? b.itens.join('. ') : b.texto; }).join('. '));
