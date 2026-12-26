@@ -389,7 +389,7 @@ var sonecas = le('sonecas', []);
 var google = le('google', { quando: 0, itens: [] });   /* cópia do Google Agenda, para funcionar sem internet */
 var ajustes = le('ajustes', { fontes: ['g1', 'bbc', 'abr'], rss: '', noite: 'auto', voz: true });
 
-/* "Comprar leite" sem hora vai só para a lista de compras; com hora, aparece nos dois lugares. */
+/* "Comprar leite" vai só para a lista de compras, mesmo com hora: não aparece na agenda nem avisa. */
 function itensDeCompra(ev) {
   var m = /^\s*comprar\s+(.+)$/i.exec(ev.texto);
   return m ? m[1].split(/\s*[,;]\s*|\s+e\s+/i) : [];
@@ -401,7 +401,7 @@ function nomeDeAlarme(ev) {
   return m[1].toLowerCase() === 'acordar' ? maiuscula(ev.texto.replace(/^\s+/, '')) : maiuscula(m[2] || 'alarme');
 }
 function todos() {
-  return eventos.concat(google.itens.filter(function (e) { return !nomeDeAlarme(e) && (e.hora || !itensDeCompra(e).length); }));
+  return eventos.concat(google.itens.filter(function (e) { return !nomeDeAlarme(e) && !itensDeCompra(e).length; }));
 }
 
 function ocorre(ev, dia) {
