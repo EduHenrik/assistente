@@ -1220,6 +1220,7 @@ function passo() {
 desenhaNoticia();
 passo();
 setInterval(passo, 1000);
+  window.Assistente = { $: $, texto: texto, mostra: mostra, chamaGoogle: chamaGoogle, google: function () { return ajustes.g; } }; (function () { var m = document.createElement('script'); m.src = 'musica.js'; document.body.appendChild(m); })();
 })();
 </script>
 </body>
