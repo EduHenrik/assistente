@@ -58,22 +58,22 @@ return;
 /* primeiro o nome igual; depois, o mais curto parecido fica com a busca */
 var alvo = simples(termo), igual = l.filter(function (t) { return simples(t.slice(BASE.length)) === alvo; })[0];
 if (igual) { l.splice(l.indexOf(igual), 1); l.unshift(igual); }
-opcoes(l, 0);
+opcoes(l, n < 2 ? 0 : -1);
 });
 })(0);
 }
 function opcoes(l, qual) {
 var c = $('rOpcoes');
 c.innerHTML = '';
-texto('rAviso', l.length > 1 ? 'Achei ' + l.length + '. Toque para trocar:' : '');
-if (l.length > 1) {
+texto('rAviso', qual < 0 ? 'Não achei esse prato. Veja se alguma destas serve:' : l.length > 1 ? 'Achei ' + l.length + '. Toque para trocar:' : '');
+if (l.length > 1 || qual < 0) {
 l.forEach(function (t, i) {
 var b = cria('button', '', i === qual ? 'sim' : '', t.slice(BASE.length).replace(/^\s+/, ''));
 b.onclick = function () { opcoes(l, i); };
 c.appendChild(b);
 });
 }
-abre(l[qual]);
+if (qual >= 0) { abre(l[qual]); }
 }
 /* Aproveita só títulos, parágrafos e listas, como texto puro. */
 function partes(html) {
