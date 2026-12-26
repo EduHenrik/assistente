@@ -400,8 +400,8 @@ function nomeDeAlarme(ev) {
   if (!m || !ev.hora) { return ''; }
   return m[1].toLowerCase() === 'acordar' ? maiuscula(ev.texto.replace(/^\s+/, '')) : maiuscula(m[2] || 'alarme');
 }
-function todos() {
-  return eventos.concat(google.itens.filter(function (e) { return !nomeDeAlarme(e) && !itensDeCompra(e).length; }));
+function ehReceita(ev) { return /^\s*receitas?\s+(?!m[eé]dica|federal|do m[eé]dico)\S/i.test(ev.texto); } function todos() {
+  return eventos.concat(google.itens.filter(function (e) { return !nomeDeAlarme(e) && !itensDeCompra(e).length && !ehReceita(e); }));
 }
 
 function ocorre(ev, dia) {
@@ -1220,7 +1220,7 @@ function passo() {
 desenhaNoticia();
 passo();
 setInterval(passo, 1000);
-  window.Assistente = { $: $, texto: texto, mostra: mostra, chamaGoogle: chamaGoogle, google: function () { return ajustes.g; } }; (function () { var m = document.createElement('script'); m.src = 'musica.js'; document.body.appendChild(m); })();
+  window.Assistente = { $: $, texto: texto, mostra: mostra, chamaGoogle: chamaGoogle, google: function () { return ajustes.g; }, diz: diz, itens: function () { return google.itens; }, ehReceita: ehReceita }; ['musica.js', 'receitas.js'].forEach(function (f) { var m = document.createElement('script'); m.src = f; document.body.appendChild(m); });
 })();
 </script>
 </body>
