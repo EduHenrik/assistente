@@ -67,7 +67,19 @@ body.noite { background: #000; color: #fff; }
 #agendaTopo h1 { margin: 0; font-size: 26px; line-height: 44px; font-weight: 700; letter-spacing: -0.01em; float: left; }
 .redondo { width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,0.07); color: #0060df; text-align: center; }
 .noite .redondo { background: #2c2c2e; color: #409cff; }
-#novo { float: right; }
+#novo, #abrirCompras { float: right; }
+#abrirCompras { position: relative; margin-right: 10px; }
+#nCompras { position: absolute; top: -3px; right: -5px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 11px; background: #e0281e; color: #fff; font-size: 13px; line-height: 21px; font-weight: 700; }
+#nCompras:empty { display: none; }
+#cForm .campo.todo { width: 78%; }
+#cMais { position: absolute; right: 0; top: 0; height: 54px; padding: 0 16px; font-weight: 600; color: #0060df; }
+.noite #cMais { color: #409cff; }
+.linha.compra { padding: 14px 16px 14px 42px; line-height: 26px; word-wrap: break-word; }
+.compra:before { content: ""; box-sizing: border-box; position: absolute; left: 0; top: 14px; width: 26px; height: 26px; border: 2px solid #aeaeb2; border-radius: 13px; }
+.linha.compra.pego { color: #6c6c70; text-decoration: line-through; }
+.compra.pego:before { border-color: #34c759; background: #34c759; }
+.compra.pego:after { content: ""; position: absolute; left: 9px; top: 19px; box-sizing: border-box; width: 8px; height: 14px; border: solid #fff; border-width: 0 3px 3px 0; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.noite .linha.compra.pego { color: #98989f; }
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; pointer-events: none; }
 #lista { position: absolute; left: 0; right: 0; top: 68px; bottom: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 22px 14px; }
 .dia { font-size: 15px; line-height: 20px; font-weight: 600; color: #56565b; padding: 12px 0 6px; }
@@ -180,7 +192,7 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
 </div>
 
 <div id="agenda" class="widget">
-  <div id="agendaTopo"><h1>Compromissos</h1><button id="novo" class="redondo" aria-label="Adicionar compromisso"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div id="agendaTopo"><h1>Compromissos</h1><button id="novo" class="redondo" aria-label="Adicionar compromisso"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="abrirCompras" class="redondo" aria-label="Lista de compras"><svg viewBox="0 0 24 24"><path d="M3 4h2.5l2.3 11h10l2-8H6.2"/><circle cx="9" cy="19.2" r="1.3"/><circle cx="16.5" cy="19.2" r="1.3"/></svg><span id="nCompras"></span></button></div>
   <div id="lista"></div>
 </div>
 
@@ -226,6 +238,15 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
   </div>
   <div id="gApple" class="grupo"><label class="linha">Também no calendário da Apple<input id="fApple" class="chave" type="checkbox"></label></div>
   <div id="gApagar" class="grupo"><button id="fApagar" class="linha apaga">Apagar</button></div>
+</div></div>
+
+<div id="jCompras" class="janela some"><div class="miolo">
+  <div class="topo"><h2>Lista de compras</h2><button id="cFechar" class="dirt">OK</button></div>
+  <form id="cForm" class="grupo" action="#"><div class="linha"><input id="cTexto" class="campo todo" type="text" maxlength="200" autocomplete="off" placeholder="Leite, pão, ovos" aria-label="Itens para adicionar"><button id="cMais" type="submit">Adicionar</button></div></form>
+  <p id="cErro" class="erro"></p>
+  <div id="cLista" class="grupo"></div>
+  <p id="cVazio" class="nota" style="margin-top:0">A lista está vazia. Para adicionar vários de uma vez, separe por vírgula.</p>
+  <div id="cLimpaGrupo" class="grupo"><button id="cLimpar" class="linha apaga">Limpar comprados</button></div>
 </div></div>
 
 <div id="jGoogle" class="janela some"><div class="miolo">
@@ -864,6 +885,51 @@ $('nAbrir').onclick = function () {
   a.href = aberta.link; a.target = '_blank'; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 };
+
+/* ================= Lista de compras (fica só no iPad) ================= */
+var compras = le('compras', []);
+function desenhaCompras() {
+  var c = $('cLista'), faltam = 0, i;
+  c.innerHTML = '';
+  function linha(x) {
+    var b = document.createElement('button');
+    b.className = 'linha compra' + (x.pego ? ' pego' : ''); b.textContent = x.nome;
+    b.setAttribute('aria-pressed', x.pego ? 'true' : 'false');
+    b.onclick = function () {
+      mudaCompras(compras.map(function (y) { return y === x ? { nome: x.nome, pego: !x.pego } : y; }));
+    };
+    c.appendChild(b);
+  }
+  for (i = 0; i < compras.length; i++) { if (!compras[i].pego) { linha(compras[i]); faltam++; } }
+  for (i = 0; i < compras.length; i++) { if (compras[i].pego) { linha(compras[i]); } }
+  texto('nCompras', faltam ? String(faltam) : '');
+  $('cLista').style.display = compras.length ? '' : 'none';
+  $('cVazio').style.display = compras.length ? 'none' : '';
+  $('cLimpaGrupo').style.display = faltam < compras.length ? '' : 'none';
+}
+function mudaCompras(nova) {
+  if (!grava('compras', nova)) { texto('cErro', 'O iPad não deixou salvar a lista.'); return false; }
+  compras = nova; texto('cErro', ''); desenhaCompras(); return true;
+}
+$('cForm').onsubmit = function () {
+  var nova = compras.slice();
+  $('cTexto').value.split(/[,;\n]/).forEach(function (n) {
+    var i;
+    n = n.replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    if (!n) { return; }
+    n = maiuscula(n);
+    for (i = 0; i < nova.length; i++) {
+      if (nova[i].nome.toLowerCase() === n.toLowerCase()) { nova[i] = { nome: nova[i].nome, pego: false }; return; }
+    }
+    nova.push({ nome: n, pego: false });
+  });
+  if (mudaCompras(nova)) { $('cTexto').value = ''; }
+  return false;
+};
+$('cLimpar').onclick = function () { mudaCompras(compras.filter(function (x) { return !x.pego; })); };
+$('abrirCompras').onclick = function () { texto('cErro', ''); desenhaCompras(); mostra('jCompras', true); $('jCompras').scrollTop = 0; };
+$('cFechar').onclick = function () { document.activeElement.blur(); mostra('jCompras', false); };
+desenhaCompras();
 
 /* ================= Ajustes ================= */
 $('abrirAjustes').onclick = function () {
