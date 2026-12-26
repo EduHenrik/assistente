@@ -10,7 +10,8 @@
 <meta name="format-detection" content="telephone=no">
 <!--
   Feito para iPads antigos: JavaScript ES5, sem grid, sem variáveis CSS,
-  sem bibliotecas. Os compromissos ficam salvos no próprio iPad (localStorage).
+  sem bibliotecas. Os compromissos ficam no próprio iPad (localStorage) ou, com a
+  ligação ativa, no Google Agenda. Não há chave nem dado pessoal neste arquivo.
 -->
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -224,6 +225,12 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
   <div id="gApagar" class="grupo"><button id="fApagar" class="linha apaga">Apagar</button></div>
 </div></div>
 
+<div id="jGoogle" class="janela some"><div class="miolo">
+  <div class="topo"><h2>Compromisso</h2><button id="gFechar" class="dirt">OK</button></div>
+  <div class="grupo"><div class="linha" id="gTitulo" style="line-height:1.35;padding-top:14px;padding-bottom:14px;word-wrap:break-word"></div><div class="linha" id="gQuando"></div></div>
+  <p class="nota">Este compromisso está no Google Agenda. Para mudar ou apagar, use o Google Agenda no celular ou no computador.</p>
+</div></div>
+
 <div id="jNoticia" class="janela some"><div class="miolo">
   <div class="topo"><h2>Notícia</h2><button id="nFechar" class="dirt">OK</button></div>
   <div id="nFoto"></div>
@@ -238,6 +245,14 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
   <div class="cab">Notícias</div>
   <div class="grupo" id="aFontes"></div>
   <div class="grupo"><div class="linha"><input id="aRss" class="campo todo" type="url" autocapitalize="off" autocorrect="off" placeholder="Outra fonte (endereço RSS)" aria-label="Outra fonte, endereço RSS"></div></div>
+  <div class="cab">Google Agenda e Alexa</div>
+  <div class="grupo">
+    <div class="linha"><input id="gUrl" class="campo todo" type="url" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Endereço do script (termina em /exec)" aria-label="Endereço do script"></div>
+    <div class="linha"><input id="gChave" class="campo todo" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Chave" aria-label="Chave"></div>
+    <button id="gLigar" class="linha azul">Ligar</button>
+    <button id="gDesligar" class="linha apaga">Desligar</button>
+  </div>
+  <p id="gMsg" class="nota"></p>
   <div class="cab">Tela e avisos</div>
   <div class="grupo">
     <label class="linha">Modo escuro<select id="aNoite" class="campo">
@@ -253,7 +268,7 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
     <div class="linha" style="line-height:normal"><textarea id="aCopia" class="campo todo" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Texto da cópia de segurança"></textarea></div>
     <button id="aRestaurar" class="linha azul">Restaurar</button>
   </div>
-  <p class="nota">Copie este texto e guarde em outro lugar. Para recuperar, cole aqui e toque em Restaurar.</p>
+  <p class="nota">Vale só para os compromissos salvos no iPad. Copie este texto e guarde em outro lugar. Para recuperar, cole aqui e toque em Restaurar.</p>
   <p id="aMsg" class="erro"></p>
 </div></div>
 
@@ -309,7 +324,10 @@ function grava(chave, v) {
 var eventos = le('eventos', []);
 var avisados = le('avisados', {});   /* id|data|hora -> instante */
 var sonecas = le('sonecas', []);
+var google = le('google', { quando: 0, itens: [] });   /* cópia do Google Agenda, para funcionar sem internet */
 var ajustes = le('ajustes', { fontes: ['g1', 'bbc', 'abr'], rss: '', noite: 'auto', voz: true });
+
+function todos() { return eventos.concat(google.itens); }
 
 function ocorre(ev, dia) {
   var s = iso(dia);
@@ -327,20 +345,20 @@ function ocorre(ev, dia) {
 
 /* Próximos 7 dias completos; depois disso, só a próxima vez de cada compromisso. */
 function ocorrencias() {
-  var hoje = new Date(), saida = [], i, j, dia, achou;
-  for (i = 0; i < eventos.length; i++) {
+  var hoje = new Date(), saida = [], i, j, dia, achou, lista = todos();
+  for (i = 0; i < lista.length; i++) {
     achou = false;
     for (j = 0; j < 7; j++) {
       dia = maisDias(hoje, j);
-      if (ocorre(eventos[i], dia)) { saida.push({ ev: eventos[i], data: iso(dia) }); achou = true; }
+      if (ocorre(lista[i], dia)) { saida.push({ ev: lista[i], data: iso(dia) }); achou = true; }
     }
     if (achou) { continue; }
-    if (eventos[i].data > iso(maisDias(hoje, 6)) && eventos[i].rep !== 'util') {
-      saida.push({ ev: eventos[i], data: eventos[i].data });
-    } else if (eventos[i].rep !== 'nao') {
+    if (lista[i].data > iso(maisDias(hoje, 6)) && lista[i].rep !== 'util') {
+      saida.push({ ev: lista[i], data: lista[i].data });
+    } else if (lista[i].rep !== 'nao') {
       for (j = 7; j < 400; j++) {
         dia = maisDias(hoje, j);
-        if (ocorre(eventos[i], dia)) { saida.push({ ev: eventos[i], data: iso(dia) }); break; }
+        if (ocorre(lista[i], dia)) { saida.push({ ev: lista[i], data: iso(dia) }); break; }
       }
     }
   }
@@ -363,6 +381,11 @@ function nomeDia(s) {
 function desenhaAgenda() {
   var lista = $('lista'), oc = ocorrencias(), agora = new Date(), ultimo = '', i, el, b, h, t;
   lista.innerHTML = '';
+  if (ajustes.g && gErro && agora - google.quando > 10 * MIN) {
+    el = document.createElement('div'); el.className = 'dia vermelho';
+    el.textContent = 'Google Agenda sem atualizar' + (google.quando ? ' desde ' + hm(new Date(google.quando)) : '') + '. ' + gErro;
+    lista.appendChild(el);
+  }
   if (!oc.length) {
     el = document.createElement('div'); el.className = 'vazio';
     el.textContent = 'Nada marcado. Toque no + para criar o primeiro compromisso.';
@@ -379,7 +402,7 @@ function desenhaAgenda() {
     h = document.createElement('span'); h.className = 'h'; h.textContent = oc[i].ev.hora || 'Dia todo';
     t = document.createElement('span'); t.className = 't'; t.textContent = oc[i].ev.texto;
     b.appendChild(t); b.appendChild(h);
-    b.onclick = (function (ev) { return function () { abreForm(ev); }; })(oc[i].ev);
+    b.onclick = (function (ev) { return function () { if (ev.google) { abreGoogle(ev); } else { abreForm(ev); } }; })(oc[i].ev);
     lista.appendChild(b);
   }
   desenhaProximo(oc, agora);
@@ -427,13 +450,14 @@ function desenhaMes(agora) {
     e.style.height = alt; e.style.lineHeight = alt; n.style.height = n.style.width = alt;
   }
 }
-function temEvento(d) { return eventos.some(function (ev) { return ocorre(ev, d); }); }
+function temEvento(d) { return todos().some(function (ev) { return ocorre(ev, d); }); }
 
 /* ================= Formulário ================= */
-var editando = null;
+var editando = null, pedido = '', enviando = false;
 function abreForm(ev, data) {
   var d = new Date();
-  editando = ev || null;
+  editando = ev || null; enviando = false; texto('fSalvar', 'Salvar');
+  pedido = 'p' + d.getTime() + '-' + Math.floor(Math.random() * 1e9);
   texto('formTitulo', ev ? 'Editar compromisso' : 'Novo compromisso');
   $('fTexto').value = ev ? ev.texto : '';
   $('fData').value = ev ? ev.data : data || iso(d);
@@ -450,10 +474,12 @@ $('fCancelar').onclick = function () { document.activeElement.blur(); mostra('jF
 $('fSalvar').onclick = function () {
   var t = $('fTexto').value.replace(/^\s+|\s+$/g, ''), data = $('fData').value, hora = $('fHora').value.slice(0, 5);
   var novo, copia, i;
+  if (enviando) { return; }
   if (!t) { erroForm('Escreva o que é o compromisso.'); return; }
   if (!/^\d{4}-\d\d-\d\d$/.test(data)) { erroForm('Escolha o dia.'); return; }
   if (hora && !/^\d\d:\d\d$/.test(hora)) { erroForm('Escolha a hora ou deixe vazio.'); return; }
   novo = { id: editando ? editando.id : 'e' + new Date().getTime(), texto: t, data: data, hora: hora, rep: $('fRep').value, aviso: +$('fAviso').value };
+  if (ajustes.g && !editando) { enviaGoogle(novo); return; }
   copia = eventos.slice();
   if (editando) { for (i = 0; i < copia.length; i++) { if (copia[i].id === novo.id) { copia[i] = novo; } } }
   else { copia.push(novo); }
@@ -471,6 +497,85 @@ $('fApagar').onclick = function () {
   sonecas = sonecas.filter(function (s) { return s.id !== id; });
   grava('eventos', eventos); grava('sonecas', sonecas);
   mostra('jForm', false); desenhaAgenda();
+};
+
+/* ================= Google Agenda =================
+   A Alexa grava no Google Agenda; o script Codigo.gs entrega os compromissos.
+   Com a ligação ativa, o que é criado no iPad também vai para lá. */
+var ATUALIZAR_GOOGLE = 3 * MIN;
+var gErro = '', gBuscou = 0, gVez = 0;
+
+function chamaGoogle(g, dados, fim) {
+  var x = new XMLHttpRequest(), acabou = false;
+  function volta(erro, itens) { if (!acabou) { acabou = true; fim(erro, itens); } }
+  dados.chave = g.chave;
+  x.open('POST', g.url, true);
+  x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');   /* evita a consulta prévia, que o Google recusa */
+  x.timeout = 40000;
+  x.onload = function () {
+    var v;
+    try { v = JSON.parse(x.responseText); } catch (e) { v = null; }
+    if (!v) { volta('O Google não respondeu como esperado. Confira o endereço e se o acesso está como "Qualquer pessoa".'); return; }
+    if (!v.ok) { volta(v.erro === 'chave' ? 'A chave está errada.' : 'O script do Google deu erro.'); return; }
+    volta('', v.itens);
+  };
+  x.onerror = function () { volta('Não consegui falar com o Google. Confira o Wi-Fi e o endereço.'); };
+  x.ontimeout = function () { volta('O Google demorou demais para responder.'); };
+  x.send(JSON.stringify(dados));
+}
+function guardaGoogle(itens) {
+  google = { quando: new Date().getTime(), itens: itens.map(function (e) {
+    return { id: e.id, texto: String(e.texto), data: e.data, hora: e.hora, rep: 'nao', aviso: typeof e.aviso === 'number' ? e.aviso : 10, google: true };
+  }) };
+  gErro = ''; gBuscou = google.quando; gVez++;
+  grava('google', google); desenhaAgenda();
+}
+function buscaGoogle() {
+  if (!ajustes.g) { return; }
+  var g = ajustes.g, vez = ++gVez;
+  gBuscou = new Date().getTime();
+  chamaGoogle(g, { acao: 'listar' }, function (erro, itens) {
+    if (vez !== gVez || ajustes.g !== g) { return; }      /* resposta velha */
+    if (erro) { gErro = erro; desenhaAgenda(); } else { guardaGoogle(itens); }
+  });
+}
+function enviaGoogle(ev) {
+  var esta = pedido;
+  enviando = true; mostra('fErro', false); texto('fSalvar', 'Salvando…');
+  chamaGoogle(ajustes.g, { acao: 'criar', pedido: esta, texto: ev.texto, data: ev.data, hora: ev.hora, rep: ev.rep, aviso: ev.aviso }, function (erro, itens) {
+    if (!erro) { guardaGoogle(itens); }
+    if (esta !== pedido) { return; }
+    enviando = false; texto('fSalvar', 'Salvar');
+    if (erro) { erroForm(erro + ' O compromisso não foi confirmado; toque em Salvar para tentar de novo.'); return; }
+    document.activeElement.blur(); mostra('jForm', false);
+  });
+}
+function abreGoogle(ev) {
+  texto('gTitulo', ev.texto); texto('gQuando', nomeDia(ev.data) + (ev.hora ? ', ' + ev.hora : ', dia todo'));
+  mostra('jGoogle', true);
+}
+$('gFechar').onclick = function () { mostra('jGoogle', false); };
+function telaGoogle(msg) {
+  var g = ajustes.g;
+  texto('gLigar', g ? 'Ligar de novo' : 'Ligar'); $('gDesligar').style.display = g ? '' : 'none';
+  texto('gMsg', msg || (!g ? 'Com a ligação ativa, o que você pedir à Alexa aparece aqui em poucos minutos.' :
+    gErro ? gErro : 'Ligado. Última leitura às ' + hm(new Date(google.quando)) + '.'));
+}
+$('gLigar').onclick = function () {
+  var g = { url: $('gUrl').value.replace(/\s/g, ''), chave: $('gChave').value.replace(/\s/g, '').toLowerCase() };
+  if (!/^https:\/\/script\.google\.com\/[\w.\/-]+\/exec$/.test(g.url)) { telaGoogle('O endereço deve começar com https://script.google.com e terminar em /exec.'); return; }
+  if (!g.chave) { telaGoogle('Digite a chave.'); return; }
+  document.activeElement.blur(); telaGoogle('Ligando…');
+  chamaGoogle(g, { acao: 'listar' }, function (erro, itens) {
+    if (erro) { telaGoogle(erro); return; }
+    ajustes.g = g; grava('ajustes', ajustes); guardaGoogle(itens);
+    telaGoogle('Ligado. ' + itens.length + ' compromissos encontrados.');
+  });
+};
+$('gDesligar').onclick = function () {
+  ajustes.g = null; gVez++; gErro = ''; google = { quando: 0, itens: [] };
+  grava('ajustes', ajustes); grava('google', google);
+  $('gUrl').value = $('gChave').value = ''; desenhaAgenda(); telaGoogle('Desligado. Os compromissos continuam no Google Agenda.');
 };
 
 /* ================= Som e voz =================
@@ -535,9 +640,9 @@ $('ouvir').onclick = function () {
 /* ================= Avisos ================= */
 var fila = [], atual = null;
 function verificaAvisos(agora) {
-  var i, j, dia, ev, t, chave, resto = [], mudou = false;
-  for (i = 0; i < eventos.length; i++) {
-    ev = eventos[i];
+  var i, j, dia, ev, t, chave, resto = [], mudou = false, lista = todos();
+  for (i = 0; i < lista.length; i++) {
+    ev = lista[i];
     if (!ev.hora || ev.aviso < 0) { continue; }
     for (j = 0; j < 2; j++) {
       dia = maisDias(agora, j);
@@ -711,6 +816,7 @@ $('abrirAjustes').onclick = function () {
     l.className = 'linha'; i.className = 'chave'; i.type = 'checkbox'; i.id = 'fonte_' + f.id; i.checked = ajustes.fontes.indexOf(f.id) >= 0;
     l.appendChild(document.createTextNode(f.nome)); l.appendChild(i); c.appendChild(l);
   });
+  $('gUrl').value = ajustes.g ? ajustes.g.url : ''; $('gChave').value = ajustes.g ? ajustes.g.chave : ''; telaGoogle();
   $('aRss').value = ajustes.rss; $('aNoite').value = ajustes.noite; $('aVoz').checked = ajustes.voz;
   $('aCopia').value = JSON.stringify(eventos); texto('aMsg', '');
   mostra('jAjustes', true); $('jAjustes').scrollTop = 0;
@@ -720,7 +826,7 @@ $('aSalvar').onclick = function () {
   var rss = $('aRss').value.replace(/\s/g, '');
   ajustes = {
     fontes: FONTES.filter(function (f) { return $('fonte_' + f.id).checked; }).map(function (f) { return f.id; }),
-    rss: /^https?:\/\/.+/i.test(rss) ? rss : '', noite: $('aNoite').value, voz: $('aVoz').checked
+    rss: /^https?:\/\/.+/i.test(rss) ? rss : '', noite: $('aNoite').value, voz: $('aVoz').checked, g: ajustes.g || null
   };
   grava('ajustes', ajustes);
   document.activeElement.blur(); mostra('jAjustes', false); noite(new Date()); buscaNoticias();
@@ -759,6 +865,7 @@ function passo() {
   }
   verificaAvisos(d);
   if (d.getTime() > trocaEm && noticias.length) { pos++; desenhaNoticia(); }
+  if (ajustes.g && d.getTime() - gBuscou > ATUALIZAR_GOOGLE) { buscaGoogle(); }
   if (d.getTime() - buscouEm > ATUALIZAR_NOTICIAS) { buscaNoticias(); }
 }
 desenhaNoticia();
