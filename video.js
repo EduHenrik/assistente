@@ -3,13 +3,13 @@
 'use strict';
 var A = window.Assistente, $ = A.$, texto = A.texto, mostra = A.mostra;
 function cria(tag, id, classe, conteudo) { var e = document.createElement(tag); if (id) { e.id = id; } if (classe) { e.className = classe; } if (conteudo) { e.textContent = conteudo; } return e; }
-document.head.appendChild(cria('style', '', '', '#abrirMusica, #abrirVideo, #abrirReceita { width: 54px; height: 54px; border-radius: 27px; }#abrirVideo { left: 62px; }#data { padding: 11px 60px 0 122px; font-size: 23px; white-space: nowrap; }#jVideo { z-index: 6; }#jVideo .miolo { width: 860px; }#vTela { position: relative; height: 0; padding-bottom: 56.25%; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #000; }#vTela iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }#vTitulo { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 0 8px 12px; }#vSafari { display: block; }#vCampo .campo.todo { width: 78%; }#vBuscar { position: absolute; right: 0; top: 0; height: 54px; padding: 0 16px; font-weight: 600; color: #cfe6ff; }.linha.filme { min-height: 94px; padding: 12px 16px 12px 140px; line-height: 22px; }.filme i { position: absolute; left: 0; top: 12px; width: 124px; height: 70px; border-radius: 10px; background: #000 center center no-repeat; background-size: cover; }.filme .fa { display: block; font-weight: 600; max-height: 44px; overflow: hidden; }.filme .fb { display: block; font-size: 15px; color: rgba(255,255,255,0.94); }.filme.aqui .fa { color: #cfe6ff; }#vMini { display: none; }#jVideo.mini { left: auto; top: auto; right: 40px; bottom: 36%; margin-bottom: 0; width: 356px; height: 248px; z-index: 4; overflow: hidden; background: none; border-radius: 22px; }#jVideo.mini .miolo { width: 100%; max-width: none; height: 248px; margin: 0; padding: 0; border-radius: 22px; background-color: #14244e; }#jVideo.mini .topo, #jVideo.mini #vCampo, #jVideo.mini #vAviso, #jVideo.mini #vLista, #jVideo.mini #vTitulo, #jVideo.mini #vErro, #jVideo.mini #vPlayer .grupo { display: none; }#jVideo.mini #vTela { height: 200px; padding: 0; margin: 0; border-radius: 0; }#jVideo.mini #vMini { display: block; height: 48px; }#vMini button { float: left; width: 50%; height: 48px; font-size: 17px; font-weight: 600; color: #cfe6ff; }#lista.comVideo { padding-bottom: 270px; }@media (orientation: portrait) { #jVideo.mini { right: auto; left: 20px; bottom: 54%; margin-bottom: -32px; }#lista.comVideo { padding-bottom: 14px; } }@media (max-width: 700px) { #jVideo.mini { left: 50%; margin-left: -178px; bottom: 20px; margin-bottom: 0; }#abrirMusica, #abrirVideo, #abrirReceita { width: 44px; height: 44px; }#abrirVideo { left: 50px; }#data { padding: 9px 46px 0 98px; font-size: 16px; } }'));
+document.head.appendChild(cria('style', '', '', '#abrirMusica, #abrirVideo, #abrirReceita { width: 54px; height: 54px; border-radius: 27px; }#abrirVideo { left: 62px; }#data { padding: 11px 60px 0 122px; font-size: 23px; white-space: nowrap; }#jVideo { z-index: 6; }#jVideo .miolo { width: 860px; }#vTela { position: relative; height: 0; padding-bottom: 56.25%; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #000; }#vTela iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }#vTitulo { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 0 8px 12px; }#vSafari { display: block; }#vCampo .campo.todo { width: 78%; }#vBuscar { position: absolute; right: 0; top: 0; height: 54px; padding: 0 16px; font-weight: 600; color: #cfe6ff; }.linha.filme { min-height: 94px; padding: 12px 16px 12px 140px; line-height: 22px; }.filme i { position: absolute; left: 0; top: 12px; width: 124px; height: 70px; border-radius: 10px; background: #000 center center no-repeat; background-size: cover; }.filme .fa { display: block; font-weight: 600; max-height: 44px; overflow: hidden; }.filme .fb { display: block; font-size: 15px; color: rgba(255,255,255,0.94); }.filme.aqui .fa { color: #cfe6ff; }#vMini { display: none; }#jVideo.mini { left: auto; top: auto; right: 40px; bottom: 36%; margin-bottom: 0; width: 356px; height: 248px; z-index: 4; overflow: hidden; background: none; border-radius: 22px; }#jVideo.mini .miolo { width: 100%; max-width: none; height: 248px; margin: 0; padding: 0; border-radius: 22px; background-color: #14244e; }#jVideo.mini .topo, #jVideo.mini .extra, #jVideo.mini #vCampo, #jVideo.mini #vAviso, #jVideo.mini #vLista, #jVideo.mini #vTitulo, #jVideo.mini #vErro, #jVideo.mini #vPlayer .grupo { display: none; }#jVideo.mini #vTela { height: 200px; padding: 0; margin: 0; border-radius: 0; }#jVideo.mini #vMini { display: block; height: 48px; }#vMini button { float: left; width: 50%; height: 48px; font-size: 17px; font-weight: 600; color: #cfe6ff; }#lista.comVideo { padding-bottom: 270px; }@media (orientation: portrait) { #jVideo.mini { right: auto; left: 20px; bottom: 54%; margin-bottom: -32px; }#lista.comVideo { padding-bottom: 14px; } }@media (max-width: 700px) { #jVideo.mini { left: 50%; margin-left: -178px; bottom: 20px; margin-bottom: 0; }#abrirMusica, #abrirVideo, #abrirReceita { width: 44px; height: 44px; }#abrirVideo { left: 50px; }#data { padding: 9px 46px 0 98px; font-size: 16px; } }'));
 var botao = cria('button', 'abrirVideo', 'topoIcone');
 botao.setAttribute('aria-label', 'Vídeos do YouTube');
 botao.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M10.3 9.3v5.4l4.6-2.7z" fill="currentColor" stroke-width="1"/></svg>';
 $('relogio').appendChild(botao);
 var janela = cria('div', 'jVideo', 'janela some');
-janela.innerHTML = '<div class="miolo"><div class="topo"><button id="vMinimizar" class="esq some">Minimizar</button><h2>Vídeos</h2><button id="vFechar" class="dirt">OK</button></div><div id="vPlayer" class="some"><div id="vTela"></div><div id="vMini"><button id="vAmpliar">Ampliar</button><button id="vSai">Fechar</button></div><h3 id="vTitulo"></h3><p id="vErro" class="erro"></p><div class="grupo"><a id="vSafari" class="linha azul" target="_blank" rel="noopener">Abrir no Safari</a></div></div><form id="vCampo" class="grupo" action="#"><div class="linha"><input id="vTermo" class="campo todo" type="text" maxlength="100" autocomplete="off" autocorrect="off" placeholder="Fale ou digite o vídeo" aria-label="Nome do vídeo"><button id="vBuscar" type="submit">Buscar</button></div></form><p id="vAviso" class="nota"></p><div id="vLista" class="grupo some"></div></div>';
+janela.innerHTML = '<div class="miolo"><div class="topo"><button id="vMinimizar" class="esq some">Minimizar</button><h2>Vídeos</h2><button id="vFechar" class="dirt">OK</button></div><div id="vPlayer" class="some"><div id="vTela"></div><div id="vMini"><button id="vAmpliar">Ampliar</button><button id="vSai">Fechar</button></div><h3 id="vTitulo"></h3><p id="vErro" class="erro"></p><div class="grupo"><a id="vSafari" class="linha azul" target="_blank" rel="noopener">Abrir no Safari</a></div></div><form id="vCampo" class="grupo" action="#"><div class="linha"><input id="vTermo" class="campo todo" type="text" maxlength="100" autocomplete="off" autocorrect="off" placeholder="Fale ou digite o vídeo" aria-label="Nome do vídeo"><button id="vBuscar" type="submit">Buscar</button></div></form><div id="vSug" class="grupo extra some"></div><p id="vAviso" class="nota"></p><div id="vLista" class="grupo some"></div><div class="grupo extra"><button id="vEcho" class="linha azul">Ouvir na Echo Dot</button></div><p id="vEchoTxt" class="nota extra some">1. Diga: “Alexa, parear novo dispositivo”.<br>2. No iPad, abra Ajustes, Bluetooth, e toque no nome da Echo.<br>Todo o som do iPad passa a sair nela, inclusive os alarmes. Nas próximas vezes, diga “Alexa, conectar Bluetooth”. Para voltar ao iPad, diga “Alexa, desconectar Bluetooth”.</p></div>';
 document.body.appendChild(janela);
 var vez = 0, espera = null, limite = null, player = null;
 
@@ -55,9 +55,31 @@ onError: function (e) { if (meu()) { falhou(e.data === 101 || e.data === 150 ? '
 } });
 });
 }
+/* Sugestões do próprio YouTube enquanto digita. Vêm como script, que o Safari antigo aceita. */
+var pedeSug = null, vezSug = 0, tamanho = 0;
+function limpaSug() { clearTimeout(pedeSug); vezSug++; mostra('vSug', false); $('vSug').innerHTML = ''; }
+function sugere(t) {
+var esta = ++vezSug, nome = 'sugestao' + esta, s = cria('script');
+function fim() { if (s.parentNode) { s.parentNode.removeChild(s); } }
+window[nome] = function (v) {
+var c = $('vSug'), l = v && v[1] || [];
+fim(); window[nome] = null;
+if (esta !== vezSug) { return; }
+c.innerHTML = '';
+l.slice(0, 6).forEach(function (x) {
+var b = cria('button', '', 'linha', String(x));
+b.onclick = function () { $('vTermo').value = x; $('vTermo').blur(); busca(String(x)); };
+c.appendChild(b);
+});
+mostra('vSug', l.length > 0);
+};
+s.onerror = fim;
+s.src = 'https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl=pt-BR&gl=br&oe=utf-8&q=' + encodeURIComponent(t) + '&callback=' + nome;
+document.body.appendChild(s);
+}
 function busca(termo) {
 var esta = ++vez, c = $('vLista');
-clearTimeout(espera);
+clearTimeout(espera); limpaSug(); tamanho = $('vTermo').value.length;
 termo = termo.replace(/\s+/g, ' ').replace(/^ | $/g, '');
 if (!termo) { texto('vAviso', 'Diga o que você quer ver, como "como fazer pão caseiro".'); return; }
 fecha(); mostra('vLista', false); c.innerHTML = '';
@@ -86,18 +108,24 @@ function abreJanela(termo) {
 mostra('jVideo', true); janela.scrollTop = 0;
 $('vTermo').value = termo || '';
 if (termo) { busca(termo); return; }
-vez++; fecha(); mostra('vLista', false);
+vez++; fecha(); limpaSug(); tamanho = 0; mostra('vLista', false);
 texto('vAviso', 'Toque no microfone do teclado e fale. A busca começa sozinha.'); $('vTermo').focus();
 }
 A.video = abreJanela;
 botao.onclick = function () { if (/mini/.test(janela.className)) { mini(false); return; } abreJanela(''); };
+$('vEcho').onclick = function () { mostra('vEchoTxt', /some/.test($('vEchoTxt').className)); };
 $('vMinimizar').onclick = function () { clearTimeout(espera); $('vTermo').blur(); mini(true); };
 $('vAmpliar').onclick = function () { mini(false); };
 $('vSai').onclick = $('vFechar').onclick = function () { vez++; clearTimeout(espera); $('vTermo').blur(); fecha(); mostra('jVideo', false); };
 $('vCampo').onsubmit = function () { $('vTermo').blur(); busca($('vTermo').value); return false; };
 $('vTermo').oninput = function () {
-clearTimeout(espera);
-if (this.value.replace(/\s/g, '').length < 3) { return; }
+var t = this.value.replace(/^\s+/, ''), ditado = this.value.length - tamanho > 4;
+tamanho = this.value.length;
+clearTimeout(espera); clearTimeout(pedeSug);
+if (t.length < 2) { limpaSug(); return; }
+pedeSug = setTimeout(function () { sugere(t); }, 250);
+/* Ditado chega em bloco e busca sozinho. Digitando, quem decide é a pessoa. */
+if (!ditado) { return; }
 espera = setTimeout(function () { $('vTermo').blur(); busca($('vTermo').value); }, 2500);
 };
 /* Pela Alexa: evento "vídeo ..." ou "youtube ..." abre a busca uma vez. Um aviso ou alarme pausa o vídeo. */
