@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Teste de vídeo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+body { margin: 0; padding: 20px; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 20px; line-height: 1.4; color: #fff; background: #0c2a66; }
+h1 { font-size: 26px; margin: 0 0 12px; }
+#caixa { max-width: 640px; height: 360px; background: #000; }
+#caixa iframe { width: 100%; height: 100%; border: 0; }
+#res { font-size: 24px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Teste de vídeo do YouTube</h1>
+<div id="caixa"><div id="video"></div></div>
+<p>Toque no vídeo e veja se ele toca.</p>
+<p id="res">Carregando o player…</p>
+<p id="ver"></p>
+<script>
+var res = document.getElementById('res'), pronto = false, m = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent);
+document.getElementById('ver').textContent = 'Sistema: ' + (m && /iPad|iPhone/.test(navigator.userAgent) ? 'iOS ' + m[1] + '.' + m[2] : 'não é um iPad antigo');
+function diz(t) { res.textContent = 'Resultado: ' + t; }
+function onYouTubeIframeAPIReady() {
+  new YT.Player('video', { videoId: 'M7lc1UVf-VE', playerVars: { playsinline: 1, rel: 0 }, events: {
+    onReady: function () { pronto = true; diz('player abriu. Toque no vídeo.'); },
+    onStateChange: function (e) { if (e.data === 1) { diz('TOCOU'); } },
+    onError: function (e) { pronto = true; diz('erro ' + e.data); }
+  } });
+}
+var s = document.createElement('script');
+s.src = 'https://www.youtube.com/iframe_api';
+s.onerror = function () { pronto = true; diz('o iPad não conseguiu acessar o YouTube'); };
+document.body.appendChild(s);
+setTimeout(function () { if (!pronto) { diz('o player não abriu'); } }, 20000);
+</script>
+</body>
+</html>
