@@ -252,8 +252,8 @@ textarea.campo { display: block; width: 100%; height: 96px; padding: 12px 16px 1
   <div class="grupo"><div class="linha"><input id="aRss" class="campo todo" type="url" autocapitalize="off" autocorrect="off" placeholder="Outra fonte (endereço RSS)" aria-label="Outra fonte, endereço RSS"></div></div>
   <div class="cab">Google Agenda e Alexa</div>
   <div class="grupo">
+    <div class="linha"><input id="gChave" class="campo todo" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Digite a chave aqui" aria-label="Chave"></div>
     <div class="linha"><input id="gUrl" class="campo todo" type="url" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Endereço do script (termina em /exec)" aria-label="Endereço do script"></div>
-    <div class="linha"><input id="gChave" class="campo todo" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Chave" aria-label="Chave"></div>
     <button id="gLigar" class="linha azul">Ligar</button>
     <button id="gDesligar" class="linha apaga">Desligar</button>
   </div>
@@ -507,6 +507,8 @@ $('fApagar').onclick = function () {
 /* ================= Google Agenda =================
    A Alexa grava no Google Agenda; o script Codigo.gs entrega os compromissos.
    Com a ligação ativa, o que é criado no iPad também vai para lá. */
+/* Só o endereço, para não precisar digitar no iPad. Sem a chave ele não mostra nada; a chave NUNCA deve ficar neste arquivo. */
+var PONTE = 'https://script.google.com/macros/s/AKfycbztNdwdLn04irOsBOy_oUl8qxqzRc9kPnJlp_YOlz-R3mkk2SUYOLWC5O0cRmcQanth/exec';
 var ATUALIZAR_GOOGLE = 3 * MIN;
 var gErro = '', gBuscou = 0, gVez = 0;
 
@@ -582,7 +584,7 @@ $('gFechar').onclick = function () { icsVez++; mostra('jGoogle', false); };
 function telaGoogle(msg) {
   var g = ajustes.g;
   texto('gLigar', g ? 'Ligar de novo' : 'Ligar'); $('gDesligar').style.display = g ? '' : 'none';
-  texto('gMsg', msg || (!g ? 'Com a ligação ativa, o que você pedir à Alexa aparece aqui em poucos minutos.' :
+  texto('gMsg', msg || (!g ? 'O endereço já está preenchido. Digite só a chave e toque em Ligar.' :
     gErro ? gErro : 'Ligado. Última leitura às ' + hm(new Date(google.quando)) + '.'));
 }
 $('gLigar').onclick = function () {
@@ -599,7 +601,7 @@ $('gLigar').onclick = function () {
 $('gDesligar').onclick = function () {
   ajustes.g = null; gVez++; gErro = ''; google = { quando: 0, itens: [] };
   grava('ajustes', ajustes); grava('google', google);
-  $('gUrl').value = $('gChave').value = ''; desenhaAgenda(); telaGoogle('Desligado. Os compromissos continuam no Google Agenda.');
+  $('gUrl').value = PONTE; $('gChave').value = ''; desenhaAgenda(); telaGoogle('Desligado. Os compromissos continuam no Google Agenda.');
 };
 
 /* ================= Som e voz =================
@@ -840,7 +842,7 @@ $('abrirAjustes').onclick = function () {
     l.className = 'linha'; i.className = 'chave'; i.type = 'checkbox'; i.id = 'fonte_' + f.id; i.checked = ajustes.fontes.indexOf(f.id) >= 0;
     l.appendChild(document.createTextNode(f.nome)); l.appendChild(i); c.appendChild(l);
   });
-  $('gUrl').value = ajustes.g ? ajustes.g.url : ''; $('gChave').value = ajustes.g ? ajustes.g.chave : ''; telaGoogle();
+  $('gUrl').value = ajustes.g ? ajustes.g.url : PONTE; $('gChave').value = ajustes.g ? ajustes.g.chave : ''; telaGoogle();
   $('aRss').value = ajustes.rss; $('aNoite').value = ajustes.noite; $('aVoz').checked = ajustes.voz;
   $('aCopia').value = JSON.stringify(eventos); texto('aMsg', '');
   mostra('jAjustes', true); $('jAjustes').scrollTop = 0;
