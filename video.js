@@ -87,9 +87,17 @@ if (!l.length) { texto('vAviso', 'Não achei vídeos de "' + termo + '".'); retu
 lista(l);
 });
 }
-/* iPad com iOS 10 ou anterior tem pouca memória para o player dentro do assistente: lá o vídeo abre no Safari. */
+/* iPad com iOS 10 ou anterior tem pouca memória para o player junto com o assistente: lá o vídeo abre em tv.html, uma página só com ele. */
+function leve(v) {
+try {
+localStorage.setItem('tv', JSON.stringify({ id: v.id, titulo: limpo(v.titulo), toque: A.proximoToque(new Date()) }));
+localStorage.setItem('tvLista', JSON.stringify({ termo: $('vTermo').value, lista: ultima }));
+} catch (e) { abre(v); return; }
+location.href = 'tv.html';
+}
 var sistema = /(iPad|iPhone|iPod).* OS (\d+)_/.exec(navigator.userAgent), ultima = [];
-function noSafari() { var v = ''; try { v = localStorage.getItem('videoSafari'); } catch (e) { v = ''; } return v ? v === 'sim' : !!sistema && Number(sistema[2]) < 11; }
+function noSafari() { var v = ''; try { v = localStorage.getItem('videoSafari'); } catch (e) { v = ''; } return v === 'sim'; }
+var antigo = !!sistema && Number(sistema[2]) < 11;
 $('vNoSafari').checked = noSafari();
 $('vNoSafari').onchange = function () { try { localStorage.setItem('videoSafari', this.checked ? 'sim' : 'nao'); } catch (e) { return; } fecha(); if (ultima.length) { lista(ultima); } };
 function lista(l) {
@@ -104,7 +112,7 @@ i.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + v.id + '/mqdefault.jp
 b.appendChild(i); b.appendChild(cria('span', '', 'fa', limpo(v.titulo))); b.appendChild(cria('span', '', 'fb', limpo(v.canal)));
 b.onclick = function () {
 [].forEach.call(c.children, function (x) { x.className = 'linha filme' + (x === b ? ' aqui' : ''); });
-if (!fora) { abre(v); }
+if (!fora) { if (antigo) { leve(v); } else { abre(v); } }
 };
 c.appendChild(b);
 });
@@ -118,6 +126,11 @@ vez++; fecha(); limpaSug(); tamanho = 0; mostra('vLista', false);
 texto('vAviso', 'Toque no microfone do teclado e fale. A busca começa sozinha.'); $('vTermo').focus();
 }
 A.video = abreJanela;
+/* Na volta do player leve, a lista reaparece sem gastar outra busca. */
+if (location.hash === '#videos') {
+try { history.replaceState(null, '', location.pathname + location.search); var volta = JSON.parse(localStorage.getItem('tvLista')); } catch (e) { volta = null; }
+if (volta && volta.lista && volta.lista.length) { mostra('jVideo', true); fundo(); $('vTermo').value = volta.termo || ''; lista(volta.lista); }
+}
 botao.onclick = function () { if (/mini/.test(janela.className)) { mini(false); return; } abreJanela(''); };
 $('vEcho').onclick = function () { mostra('vEchoTxt', /some/.test($('vEchoTxt').className)); };
 $('vMinimizar').onclick = function () { clearTimeout(espera); $('vTermo').blur(); mini(true); };
