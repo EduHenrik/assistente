@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vídeo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<!-- Player leve: uma página só com o vídeo, para iPad com pouca memória. O assistente sai da memória enquanto ela está aberta. -->
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+#topo { position: absolute; left: 0; right: 0; top: 0; height: 52px; line-height: 52px; background: #14244e; }
+button { margin: 0; border: 0; background: none; color: #cfe6ff; font: inherit; font-size: 19px; font-weight: 600; }
+#voltar { position: absolute; left: 0; top: 0; height: 52px; padding: 0 20px; }
+#titulo { margin: 0 190px 0 120px; font-size: 17px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#safari { position: absolute; right: 0; top: 0; padding: 0 20px; color: #cfe6ff; font-size: 17px; text-decoration: none; }
+#tela { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; }
+#tela iframe { width: 100%; height: 100%; border: 0; }
+#tela p { position: absolute; left: 0; right: 0; top: 42%; margin: 0; text-align: center; font-size: 20px; }
+#abrir { position: absolute; left: 0; top: 0; width: 100%; height: 100%; font-size: 24px; color: #fff; }
+#abrir small { display: block; margin-top: 12px; font-size: 17px; font-weight: 400; }
+#hora { position: absolute; left: 0; top: 0; width: 100%; height: 100%; font-size: 40px; color: #fff; background: #b3261e; }
+#hora small { display: block; margin-top: 16px; font-size: 22px; }
+</style>
+</head>
+<body>
+<div id="topo"><button id="voltar">Voltar</button><div id="titulo"></div><a id="safari" target="_blank" rel="noopener">Abrir no Safari</a></div>
+<div id="tela"></div>
+<script>
+(function () {
+'use strict';
+function $(i) { return document.getElementById(i); }
+function cria(tag, id, t) { var e = document.createElement(tag); if (id) { e.id = id; } if (t) { e.textContent = t; } return e; }
+var v = null, audio = null, tocando = null, inicio = 0;
+try { v = JSON.parse(localStorage.getItem('tv')); } catch (e) { v = null; }
+function volta(onde) { $('tela').innerHTML = ''; location.replace('./' + onde); }
+$('voltar').onclick = function () { volta('#videos'); };
+if (!v || !/^[\w-]{11}$/.test(v.id)) { volta(''); return; }
+$('titulo').textContent = v.titulo || '';
+$('safari').href = 'https://m.youtube.com/watch?v=' + v.id;
+function libera() {
+var C = window.AudioContext || window.webkitAudioContext, s;
+if (audio || !C) { return; }
+try { audio = new C(); s = audio.createBufferSource(); s.buffer = audio.createBuffer(1, 1, 22050); s.connect(audio.destination); s.start(0); if (audio.resume) { audio.resume(); } } catch (e) { audio = null; }
+}
+document.addEventListener('touchend', libera, false);
+function video() {
+var f = cria('iframe');
+$('tela').innerHTML = ''; $('tela').appendChild(cria('p', '', 'Carregando o vídeo…'));
+f.setAttribute('allowfullscreen', ''); f.setAttribute('webkitallowfullscreen', ''); f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+f.style.position = 'relative';
+f.src = 'https://www.youtube.com/embed/' + v.id + '?playsinline=1&rel=0&hl=pt';
+$('tela').appendChild(f);
+}
+/* Um aviso nas próximas 3 horas: o iPad só deixa tocar som depois de um toque nesta página. */
+if (v.toque && v.toque - new Date().getTime() < 3 * 3600000) {
+var b = cria('button', 'abrir', 'Toque para abrir o vídeo');
+b.appendChild(cria('small', '', 'Este toque também libera o som do seu próximo aviso.'));
+b.onclick = function () { libera(); video(); };
+$('tela').appendChild(b);
+} else { video(); }
+function bipe() {
+var i, o, g, t;
+if (!audio) { return; }
+t = audio.currentTime;
+for (i = 0; i < 6; i++) {
+o = audio.createOscillator(); g = audio.createGain(); o.frequency.value = i % 2 ? 1046 : 784;
+g.gain.setValueAtTime(0.0001, t + i * 0.22); g.gain.linearRampToValueAtTime(0.9, t + i * 0.22 + 0.02); g.gain.linearRampToValueAtTime(0.0001, t + i * 0.22 + 0.2);
+o.connect(g); g.connect(audio.destination); o.start(t + i * 0.22); o.stop(t + i * 0.22 + 0.21);
+}
+}
+setInterval(function () {
+var agora = new Date().getTime(), h;
+if (!v.toque || agora < v.toque) { return; }
+if (!tocando) {
+inicio = agora; $('tela').innerHTML = '';
+h = cria('button', 'hora', 'Está na hora'); h.appendChild(cria('small', '', 'Toque para ver o aviso')); h.onclick = function () { volta(''); };
+$('tela').appendChild(h); bipe(); tocando = setInterval(bipe, 2000);
+}
+/* O assistente ainda mostra o aviso até 10 minutos depois da hora. */
+if (agora - inicio > 8 * 60000) { clearInterval(tocando); volta(''); }
+}, 1000);
+})();
+</script>
+</body>
+</html>
