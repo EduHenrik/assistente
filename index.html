@@ -893,6 +893,20 @@ function listaProximos(agora) {
   google.itens.forEach(function (e) { if (nomeDeAlarme(e)) { l.push({ q: deIso(e.data, e.hora), nome: nomeDeAlarme(e), google: true }); } });
   return l.filter(function (x) { return x.q > agora; }).sort(function (a, b) { return a.q - b.q; });
 }
+/* Instante do próximo aviso, alarme ou soneca: o player leve usa para não deixar passar. */
+function proximoToque(agora) {
+  var l = sonecas.map(function (s) { return s.quando; }), p = listaProximos(agora)[0];
+  if (p) { l.push(p.q.getTime()); }
+  todos().forEach(function (ev) {
+    var j, dia, t;
+    if (!ev.hora || ev.aviso < 0) { return; }
+    for (j = 0; j < 2; j++) {
+      dia = maisDias(agora, j);
+      if (ocorre(ev, dia)) { t = deIso(iso(dia), ev.hora).getTime() - ev.aviso * MIN; if (t > agora.getTime()) { l.push(t); } }
+    }
+  });
+  return l.length ? Math.min.apply(null, l) : 0;
+}
 var alTexto = '';
 function desenhaProxAlarme(agora) {
   var p = listaProximos(agora)[0], t = '', dia;
@@ -1229,7 +1243,7 @@ function passo() {
 desenhaNoticia();
 passo();
 setInterval(passo, 1000);
-  window.Assistente = { $: $, texto: texto, mostra: mostra, chamaGoogle: chamaGoogle, google: function () { return ajustes.g; }, diz: diz, itens: function () { return google.itens; }, ehReceita: ehReceita, ehVideo: ehVideo }; ['musica.js', 'receitas.js', 'video.js', 'tempo.js', 'camera.js'].forEach(function (f) { var m = document.createElement('script'); m.src = f; document.body.appendChild(m); });
+  window.Assistente = { $: $, texto: texto, mostra: mostra, chamaGoogle: chamaGoogle, google: function () { return ajustes.g; }, diz: diz, itens: function () { return google.itens; }, ehReceita: ehReceita, ehVideo: ehVideo, proximoToque: proximoToque }; ['musica.js', 'receitas.js', 'video.js', 'tempo.js', 'camera.js'].forEach(function (f) { var m = document.createElement('script'); m.src = f; document.body.appendChild(m); });
 })();
 </script>
 </body>
